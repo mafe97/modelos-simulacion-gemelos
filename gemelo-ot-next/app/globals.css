@@ -1,0 +1,55 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg:#F3F5F4; --panel:#FFFFFF; --band:#E9EDEB; --ink:#15202A; --ink2:#44525D; --muted:#66747E; --rule:#D8DEDD; --grid:#E7EBEA;
+  --accent:#B85A14; --accent-2:#C8641A; --accent-soft:#F8E8D8; --on-accent:#FFFFFF;
+  --blue:#2A78D6; --blue-soft:#DCE9F9; --base:#8A98A2; --travel:#B4C0C8; --help:#2A78D6;
+  --good:#1B7A4B; --warn:#9A6200; --bad:#B23A2E; --good-soft:#DDF0E5; --warn-soft:#F6E9CC; --bad-soft:#F7DEDA;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg:#0F151A; --panel:#172028; --band:#131A20; --ink:#E7ECEE; --ink2:#B4C0C7; --muted:#8C9AA3; --rule:#2A3540; --grid:#222C34;
+    --accent:#E08A45; --accent-2:#E08A45; --accent-soft:#3A2A1C; --on-accent:#10161B;
+    --blue:#3987E5; --blue-soft:#1B2C44; --base:#6F7E88; --travel:#4A5964; --help:#5B8FE6;
+    --good:#4CB37E; --warn:#D9A23A; --bad:#E0695C; --good-soft:#15291F; --warn-soft:#2E2512; --bad-soft:#321A17; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg:#0F151A; --panel:#172028; --band:#131A20; --ink:#E7ECEE; --ink2:#B4C0C7; --muted:#8C9AA3; --rule:#2A3540; --grid:#222C34;
+  --accent:#E08A45; --accent-2:#E08A45; --accent-soft:#3A2A1C; --on-accent:#10161B;
+  --blue:#3987E5; --blue-soft:#1B2C44; --base:#6F7E88; --travel:#4A5964; --help:#5B8FE6;
+  --good:#4CB37E; --warn:#D9A23A; --bad:#E0695C; --good-soft:#15291F; --warn-soft:#2E2512; --bad-soft:#321A17; color-scheme: dark;
+}
+body { background: var(--bg); color: var(--ink); font-size: 15px; line-height: 1.5; }
+.gut { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.num { font-variant-numeric: tabular-nums; }
+svg text { font-size: 10.5px; fill: var(--muted); font-family: ui-monospace, Menlo, Consolas, monospace; }
+svg text.ink { fill: var(--ink); } svg text.ink2 { fill: var(--ink2); }
+
+@layer components {
+  .panel { @apply min-w-0 rounded-xl border border-rule bg-panel p-4; }
+  .btn { @apply inline-flex items-center justify-center rounded-lg border border-rule bg-panel px-3 py-1.5 text-sm font-semibold text-ink transition hover:bg-band disabled:cursor-not-allowed disabled:opacity-45 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue; }
+  .btn-primary { @apply border-accent bg-accent text-on-accent hover:bg-accent hover:brightness-110; }
+  .pill { @apply inline-block whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-semibold; }
+  .pill.good { @apply bg-good-soft text-good; } .pill.warn { @apply bg-warn-soft text-warn; } .pill.bad { @apply bg-bad-soft text-bad; }
+  .pill.info { @apply bg-blue-soft text-blue; } .pill.acc { @apply bg-accent-soft text-accent; } .pill.mute { @apply bg-band text-muted; }
+  .tbl { @apply w-full border-collapse text-[13px] num; }
+  .tbl th { @apply whitespace-nowrap border-b border-rule px-2 py-1.5 text-right text-[11px] font-semibold uppercase tracking-wide text-muted; }
+  .tbl td { @apply whitespace-nowrap border-b border-grid px-2 py-1.5 text-right; }
+  .tbl th.t, .tbl td.t { @apply text-left; }
+  .tbl tr.best td { @apply bg-accent-soft font-semibold; }
+  .callout { @apply rounded-lg border-l-4 p-3 text-sm; }
+  .callout.good { @apply border-good bg-good-soft; } .callout.warn { @apply border-warn bg-warn-soft; }
+  .callout.bad { @apply border-bad bg-bad-soft; } .callout.info { @apply border-blue bg-blue-soft; }
+  .callout p { @apply mt-1 text-ink2; }
+  .prose-doc { @apply max-w-3xl text-[15px] leading-relaxed text-ink2; }
+  .prose-doc h2 { @apply mb-2 mt-10 font-head text-xl font-bold text-ink; }
+  .prose-doc p { @apply my-2 max-w-none; } .prose-doc ol { @apply my-2 list-decimal space-y-1 pl-6; } .prose-doc ul { @apply my-2 list-disc space-y-1 pl-6; }
+  .prose-doc b { @apply text-ink; } .prose-doc table { @apply my-3 w-full border-collapse text-[13px]; }
+  .prose-doc th { @apply border-b border-rule px-2 py-1 text-left font-semibold text-ink; } .prose-doc td { @apply border-b border-grid px-2 py-1 align-top; }
+  .prose-doc code { @apply rounded bg-band px-1 font-mono text-[12.5px]; }
+  .prose-doc .callout { @apply my-3; }
+}

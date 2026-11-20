@@ -1,0 +1,113 @@
+"use client";
+import { createContext, useContext, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import { createEngine, mkRng, type Engine, type OT, type Opt, type Crews, type Alt } from "./engine";
+import { RULES, RN, RS, fmt, mean, qtl } from "./fmt";
+
+export type Cyc = "obs" | "sync" | "exp" | "dec" | "eval";
+export interface Reality { seed: number; dia: number; ots: OT[]; hist: { dia: number; deuda: number; ab: number; ven: number; rule: string }[]; rule: string; tarde: number; term: number; costo: number; lastLog: any[]; lastDisp: boolean[]; lastM: any; lastRes: any; lastCr?: Crews }
+export interface Val { n: number; dia0: number; H: number; label: string; pred: number; lo: number; hi: number; obs: number; err: number; dentro: boolean }
+export const DEF_PARAMS = { jor: 540, disp: 96, lleg: 100, xcr: 0, th: 2, wd: 1, ayuda: true, hor: 3, reps: 20, lN: 40, auto: false };
+export const DEF_META = { meta: 12, tope: 245, wc: 60, wk: 30, wt: 10 };
+
+export class Sim {
+  E: Engine; D: any; v = 0; ls = new Set<() => void>();
+  params = { ...DEF_PARAMS }; metas = { ...DEF_META };
+  R!: Reality; G: { copia: OT[] | null; dia: number | null; res: any; reglas: any } = { copia: null, dia: null, res: null, reglas: null };
+  TR: any = null; VAL: Val[] = []; SRC: "est" | "viv" = "est"; log: string[] = []; busy = false; cyc: Cyc = "obs";
+  prog = 0; animRes: any = null; private animDone: (() => void) | null = null; uid = 0; private crewCache = new Map<number, Crews>();
+  constructor(D: any) { this.D = D; this.E = createEngine(D); this.nuevaRealidad(42) }
+  sub = (f: () => void) => { this.ls.add(f); return () => { this.ls.delete(f) } };
+  snap = () => this.v;
+  emit() { this.v++; this.ls.forEach(f => f()) }
+  crews(x = this.params.xcr): Crews { let c = this.crewCache.get(x); if (!c) { c = this.E.buildCrews(x); this.crewCache.set(x, c) } return c }
+  opts(): Opt { const p = this.params; return { cap: p.jor, pdisp: p.disp / 100, fl: p.lleg / 100, cfg: { theta: p.th, w_desp: p.wd, ayuda: p.ayuda }, cr: this.crews() } }
+  set(k: keyof typeof DEF_PARAMS, v: number | boolean) { (this.params as any)[k] = v; this.emit() }
+  setMeta(k: keyof typeof DEF_META, v: number) { this.metas[k] = v; this.emit() }
+  bit(t: string) { this.log.unshift(t); if (this.log.length > 80) this.log.pop() }
+  stamp(o: OT) { if (o.id == null) o.id = ++this.uid; return o }
+  setCyc(c: Cyc) { this.cyc = c }
+
+  nuevaRealidad(seed: number) {
+    this.R = { seed, dia: 0, ots: this.E.llegadas(seed, -1, 1).map(o => this.stamp({ ...o, rel: -1, av: 0 })), hist: [], rule: "FIFO", tarde: 0, term: 0, costo: 0, lastLog: [], lastDisp: [], lastM: null, lastRes: null };
+    this.G = { copia: null, dia: null, res: null, reglas: null }; this.TR = null; this.log = []; this.bit(`Día 0 · nueva realidad (semilla ${seed}); regla FIFO.`); this.cyc = "obs"; this.animRes = null; this.emit();
+  }
+  reiniciar() { this.nuevaRealidad(this.R.seed) } otraRealidad() { this.nuevaRealidad(this.R.seed + 1) }
+  setRule(r: string) { this.R.rule = r; this.TR = null; this.bit(`Día ${this.R.dia} · cambio manual de regla: ${RN[r]} (sin pasar por el gemelo).`); this.emit() }
+
+  avanzarDia() {
+    const R = this.R, op = this.opts(); R.ots = R.ots.concat(this.E.llegadas(R.seed, R.dia, op.fl).map(o => this.stamp(o)));
+    const { m, log, disp } = this.E.simDia(R.ots, R.rule, R.dia, R.seed, op);
+    R.tarde += m.tarde; R.term += m.term; R.costo += m.costo; R.lastLog = log; R.lastDisp = disp; R.lastM = m; R.lastCr = op.cr;
+    const dia = R.dia; R.dia++; R.ots = R.ots.filter(o => !o.done || o.dd >= R.dia - 1);
+    const st = this.E.estado(R.ots, R.dia); R.hist.push({ dia, deuda: R.tarde + st.ven, ab: st.ab, ven: st.ven, rule: R.rule });
+    this.bit(`Día ${dia} · ${RN[R.rule]}: ${m.term} terminadas (${m.tarde} tarde), ${m.fallos} visitas fallidas, ${m.ayuda} apoyos.`);
+    const res = { log, disp, dia, cap: op.cap, cr: op.cr }; R.lastRes = res;
+    if (this.TR && R.dia === this.TR.dia0 + this.TR.H) this.cerrarValidacion(st);
+    return res;
+  }
+  private cerrarValidacion(st: { ab: number; ven: number }) {
+    const R = this.R, TR = this.TR, a = TR.alt, p = a.deuda.slice().sort((x: number, y: number) => x - y), lo = qtl(p, .1), hi = qtl(p, .9), mu = mean(a.deuda), obs = (R.tarde - TR.tarde0) + st.ven;
+    this.VAL.push({ n: this.VAL.length + 1, dia0: TR.dia0, H: TR.H, label: a.label, pred: mu, lo, hi, obs, err: obs - mu, dentro: obs >= lo && obs <= hi });
+    this.bit(`Día ${R.dia} · evaluación: predicho ${fmt(mu, 1)} (P10–P90 ${fmt(lo, 0)}–${fmt(hi, 0)}), observado ${fmt(obs, 0)}.`); this.cyc = "eval"; this.TR = null;
+  }
+  async correrDias(n: number) {
+    if (this.busy) return; this.busy = true; this.emit();
+    for (let i = 0; i < n; i++) {
+      const res = this.avanzarDia(); if (this.params.auto) this.sincronizar(true); this.cyc = "obs"; this.animRes = res; this.emit();
+      await new Promise<void>(r => { this.animDone = r; setTimeout(() => { if (this.animDone === r) this.finAnim() }, 6000) });
+    }
+    this.busy = false; this.emit();
+  }
+  finAnim() { const f = this.animDone; this.animDone = null; f && f() }
+
+  sincronizar(silent = false) {
+    const R = this.R;
+    this.G = { copia: R.ots.filter(o => !o.done).map(o => ({ i: o.i, rel: o.rel, rec: o.rec, dl: o.dl, done: false, dd: -999, att: o.att, av: o.av } as OT)), dia: R.dia, res: null, reglas: null };
+    if (!silent) this.bit(`Día ${R.dia} · gemelo sincronizado: ${this.G.copia!.length} OT abiertas copiadas.`); this.cyc = "sync"; this.emit();
+  }
+  get antig() { return this.G.dia === null ? null : this.R.dia - this.G.dia }
+
+  experimentar(kind: "reglas" | "cuadrillas") {
+    const { hor: H, reps: REPS, xcr: base0 } = this.params, op = this.opts(), dia0 = this.G.dia!, copia = this.G.copia!;
+    const alts = this.E.nuevasAlternativas(kind, base0, this.R.rule, RN, RS); let rep = 0; this.busy = true; this.cyc = "exp"; this.prog = 0; this.emit();
+    const step = () => {
+      const t0 = performance.now();
+      while (rep < REPS && performance.now() - t0 < 40) { this.E.experimento(copia, dia0, H, REPS, op, alts, rep, rep + 1); rep++ }
+      this.prog = rep / REPS;
+      if (rep < REPS) { this.emit(); setTimeout(step, 0); return }
+      this.E.cerrarExperimento(alts, REPS); this.G.res = { kind, H, REPS, alts, dia0 }; if (kind === "reglas") this.G.reglas = this.G.res;
+      const best = alts.reduce((a, b) => a.dm <= b.dm ? a : b); this.bit(`Día ${dia0} · experimento (${REPS} futuros × ${H} días): recomienda ${best.label}.`);
+      this.cyc = "dec"; this.busy = false; this.prog = 0; this.emit();
+    };
+    step();
+  }
+  aplicar(key: string) {
+    const r = this.G.res, a: Alt | undefined = r?.alts.find((x: Alt) => x.key === key); if (!a) return;
+    if (r.kind === "reglas") this.R.rule = a.rule; else this.params.xcr = Math.min(40, a.extra);
+    this.TR = { dia0: this.R.dia, H: r.H, alt: a, tarde0: this.R.tarde }; this.bit(`Día ${this.R.dia} · decisión aplicada: ${a.label}. Se evaluará en ${r.H} días.`); this.cyc = "eval"; this.emit();
+  }
+  aplicarRegla(rule: string, fuente: string) { this.R.rule = rule; this.TR = null; this.bit(`Día ${this.R.dia} · regla aplicada desde el tablero (${fuente}): ${RN[rule]}.`); this.cyc = "eval"; this.emit() }
+
+  /** Persiste la corrida actual en PostgreSQL. */
+  async guardarCorrida() {
+    const R = this.R, st = this.E.estado(R.ots, R.dia), deuda = R.tarde + st.ven;
+    const r = await fetch("/api/simulaciones", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({
+      semilla: R.seed, dias: R.dia, regla: R.rule, cuadrillas: this.crews().n, jornada: this.params.jor, deuda_ans: deuda, incumplimiento: deuda / Math.max(R.term + st.ven, 1), costo_total: R.costo, terminadas: R.term,
+      resumen: { hist: R.hist, abiertas: st.ab, vencidas: st.ven, params: this.params }, validaciones: this.VAL }) });
+    if (!r.ok) throw new Error("No se pudo guardar"); const j = await r.json(); this.bit(`Corrida guardada en la base de datos (#${j.id}).`); this.emit(); return j.id as number;
+  }
+}
+
+const Ctx = createContext<Sim | null>(null);
+export function SimProvider({ children }: { children: ReactNode }) {
+  const [sim, setSim] = useState<Sim | null>(null), [err, setErr] = useState("");
+  useEffect(() => { let on = true; fetch("/api/twin").then(r => r.json()).then(D => { if (on) setSim(new Sim(D)) }).catch(() => setErr("No se pudo cargar el gemelo desde la base de datos.")); return () => { on = false } }, []);
+  if (err) return <p className="p-6 text-bad">{err}</p>;
+  if (!sim) return <p className="p-6 text-muted">Cargando el gemelo desde PostgreSQL…</p>;
+  return <Ctx.Provider value={sim}>{children}</Ctx.Provider>;
+}
+/** Devuelve el store y se vuelve a renderizar cada vez que cambia. */
+export function useSim() {
+  const s = useContext(Ctx)!; useSyncExternalStore(s.sub, s.snap, s.snap); return s;
+}
+export { RULES };

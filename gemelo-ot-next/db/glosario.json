@@ -1,0 +1,126 @@
+[
+ {
+  "termino": "ANS (acuerdo de nivel de servicio)",
+  "definicion": "Plazo máximo para atender una OT. Se cuenta desde que se libera. Terminar el mismo día del límite cumple."
+ },
+ {
+  "termino": "Apoyo entre subzonas",
+  "definicion": "Una cuadrilla sin trabajo en su subzona atiende una OT de otra de su misma especialidad. Suma el traslado entre bases."
+ },
+ {
+  "termino": "Banda P5–P95",
+  "definicion": "Intervalo que contiene el 90 % central de los resultados simulados. Describe variación, no un intervalo de confianza de la operación real."
+ },
+ {
+  "termino": "Binomial negativa",
+  "definicion": "Distribución de conteos con más variación que Poisson. Aquí modela cuántas OT llegan por día."
+ },
+ {
+  "termino": "Cobertura de la banda",
+  "definicion": "Porcentaje de veces que lo observado cae dentro de la banda predicha. Para P10–P90 se espera cerca del 80 %."
+ },
+ {
+  "termino": "Costo por OT",
+  "definicion": "Costo total de las visitas dividido entre las OT terminadas. Incluye horas de trabajo y traslado y kilómetros."
+ },
+ {
+  "termino": "Cuadrilla",
+  "definicion": "Equipo de campo con una especialidad, una subzona base y tarifas por hora y por kilómetro."
+ },
+ {
+  "termino": "d<sub>z</sub> (tamaño del efecto)",
+  "definicion": "Diferencia media pareada dividida entre su desviación. 0,2 pequeño, 0,5 mediano, 0,8 grande."
+ },
+ {
+  "termino": "Deuda ANS",
+  "definicion": "OT terminadas fuera de plazo (acumuladas) más OT abiertas ya vencidas. Cada OT se cuenta una vez."
+ },
+ {
+  "termino": "Disponibilidad diaria",
+  "definicion": "Probabilidad de que una cuadrilla trabaje ese día. El resto del tiempo está ausente."
+ },
+ {
+  "termino": "FIFO",
+  "definicion": "Primero en llegar, primero en atenderse. Línea base de la programación."
+ },
+ {
+  "termino": "Gemelo digital",
+  "definicion": "Representación de un sistema real que se sincroniza con sus datos y se usa para probar decisiones antes de aplicarlas."
+ },
+ {
+  "termino": "Holgura",
+  "definicion": "Días que faltan para el vencimiento menos la duración estimada de la OT."
+ },
+ {
+  "termino": "IC 95 %",
+  "definicion": "Intervalo de confianza del 95 % para la diferencia media: media ± 1,96 veces el error estándar."
+ },
+ {
+  "termino": "Incidente técnico",
+  "definicion": "Evento que alarga el servicio. Su probabilidad crece con la posición de la OT en la jornada."
+ },
+ {
+  "termino": "Incumplimiento",
+  "definicion": "Proporción de OT que cumplen el criterio de «tarde»: terminadas fuera de plazo o abiertas vencidas, sobre el total de ambas más las terminadas a tiempo."
+ },
+ {
+  "termino": "Jornada efectiva",
+  "definicion": "Minutos que de hecho trabaja una cuadrilla (≈ 850), mayores que los 540 nominales por horas extra."
+ },
+ {
+  "termino": "KS (Kolmogórov–Smirnov)",
+  "definicion": "Distancia máxima entre dos distribuciones acumuladas. Cuanto más cerca de 0, más parecidas."
+ },
+ {
+  "termino": "Línea base",
+  "definicion": "Regla de comparación contra la que se mide la propuesta. Aquí FIFO y aleatoria."
+ },
+ {
+  "termino": "Lognormal",
+  "definicion": "Distribución de tiempos positivos con cola larga. Modela el servicio de cada OT."
+ },
+ {
+  "termino": "Mamdani (difusa)",
+  "definicion": "Sistema de reglas lingüísticas («si la prioridad es alta y quedan pocos días, urgencia alta») que devuelve un índice de urgencia."
+ },
+ {
+  "termino": "Muestras pareadas",
+  "definicion": "Cada semana se simula con la misma llegada y los mismos tiempos para todas las reglas, de modo que la diferencia sale de la regla y no del azar."
+ },
+ {
+  "termino": "OT (orden de trabajo)",
+  "definicion": "Solicitud de intervención en campo, con municipio, especialidad, prioridad, tiempo planeado y plazo."
+ },
+ {
+  "termino": "P(cumplir meta)",
+  "definicion": "Fracción de las semanas simuladas en que el incumplimiento no supera la meta."
+ },
+ {
+  "termino": "Realidad sintética",
+  "definicion": "Operación simulada con semilla propia que hace de «mundo real» para el gemelo. No es una operación real."
+ },
+ {
+  "termino": "Rebalanceo",
+  "definicion": "Mover cuadrillas entre subzonas según la carga, sin cambiar la dotación total."
+ },
+ {
+  "termino": "Semilla",
+  "definicion": "Número que fija la secuencia aleatoria. Con la misma semilla se repite exactamente la misma realidad."
+ },
+ {
+  "termino": "Sincronizar",
+  "definicion": "Copiar el estado observable de la realidad al gemelo. No copia los tiempos que vendrán."
+ },
+ {
+  "termino": "Subzona",
+  "definicion": "Región de trabajo con su propia base: Metropolitana Sur, Nordeste, Occidente, Oriente y Suroeste."
+ },
+ {
+  "termino": "Utilización",
+  "definicion": "Minutos de servicio y traslado sobre los minutos nominales disponibles de todas las cuadrillas."
+ },
+ {
+  "termino": "Visita fallida",
+  "definicion": "Visita sin resultado (cliente ausente, condición técnica). La OT vuelve al día siguiente con un intento más."
+ }
+]

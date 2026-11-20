@@ -1,0 +1,13 @@
+export const fmt = (v: number, d = 0) => Number(v).toLocaleString("es-CO", { minimumFractionDigits: d, maximumFractionDigits: d });
+export const pct = (v: number, d = 1) => fmt(v * 100, d) + " %";
+export const pp = (v: number, d = 1) => (v > 0 ? "+" : v < 0 ? "−" : "") + fmt(Math.abs(v) * 100, d) + " pp";
+export const money = (v: number) => "$" + fmt(v / 1000, 0) + " mil";
+export const tc = (s: string) => s.toLowerCase().replace(/(^|\s)\S/g, m => m.toUpperCase());
+export const sum = (a: number[]) => a.reduce((x, y) => x + y, 0);
+export const mean = (a: number[]) => (a.length ? sum(a) / a.length : 0);
+export const sd = (a: number[]) => { const m = mean(a); return a.length > 1 ? Math.sqrt(sum(a.map(x => (x - m) ** 2)) / (a.length - 1)) : 0 };
+export const qtl = (sorted: number[], p: number) => { if (!sorted.length) return 0; const i = (sorted.length - 1) * p, lo = Math.floor(i), hi = Math.ceil(i); return sorted[lo] + (sorted[hi] - sorted[lo]) * (i - lo) };
+export const RULES = ["FIFO", "ALEATORIA", "VENCIMIENTO", "MENOR_DURACION", "MENOR_HOLGURA", "DIFUSA", "OPTIMIZADA"] as const;
+export type Rule = (typeof RULES)[number];
+export const RN: Record<string, string> = { FIFO: "FIFO (línea base)", ALEATORIA: "Aleatoria (línea base)", VENCIMIENTO: "Vencimiento más próximo", MENOR_DURACION: "Menor duración estimada", MENOR_HOLGURA: "Menor holgura", DIFUSA: "Urgencia difusa (Taller 2)", OPTIMIZADA: "Optimizada (propuesta)" };
+export const RS: Record<string, string> = { FIFO: "FIFO", ALEATORIA: "Aleatoria", VENCIMIENTO: "Vencimiento", MENOR_DURACION: "Menor duración", MENOR_HOLGURA: "Menor holgura", DIFUSA: "Difusa", OPTIMIZADA: "Optimizada" };
