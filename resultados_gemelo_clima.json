@@ -1,0 +1,369 @@
+{
+ "auditoria": [
+  {
+   "variable": "pm25",
+   "registros": 103872,
+   "sentinela": 9216,
+   "bandera_calidad": 2624,
+   "fuera_de_rango": 0,
+   "saturacion_1000": 0,
+   "validos": 92032,
+   "pct_validos": 88.6
+  },
+  {
+   "variable": "pm10",
+   "registros": 103872,
+   "sentinela": 83889,
+   "bandera_calidad": 839,
+   "fuera_de_rango": 0,
+   "saturacion_1000": 0,
+   "validos": 19144,
+   "pct_validos": 18.4
+  },
+  {
+   "variable": "pm1",
+   "registros": 103872,
+   "sentinela": 103872,
+   "bandera_calidad": 0,
+   "fuera_de_rango": 0,
+   "saturacion_1000": 0,
+   "validos": 0,
+   "pct_validos": 0.0
+  },
+  {
+   "variable": "no",
+   "registros": 103872,
+   "sentinela": 61765,
+   "bandera_calidad": 2366,
+   "fuera_de_rango": 0,
+   "saturacion_1000": 0,
+   "validos": 39741,
+   "pct_validos": 38.3
+  },
+  {
+   "variable": "no2",
+   "registros": 103872,
+   "sentinela": 61816,
+   "bandera_calidad": 2612,
+   "fuera_de_rango": 0,
+   "saturacion_1000": 0,
+   "validos": 39444,
+   "pct_validos": 38.0
+  },
+  {
+   "variable": "nox",
+   "registros": 103872,
+   "sentinela": 61783,
+   "bandera_calidad": 2574,
+   "fuera_de_rango": 0,
+   "saturacion_1000": 0,
+   "validos": 39515,
+   "pct_validos": 38.0
+  },
+  {
+   "variable": "ozono",
+   "registros": 103872,
+   "sentinela": 53427,
+   "bandera_calidad": 1758,
+   "fuera_de_rango": 0,
+   "saturacion_1000": 0,
+   "validos": 48687,
+   "pct_validos": 46.9
+  },
+  {
+   "variable": "co",
+   "registros": 103872,
+   "sentinela": 87366,
+   "bandera_calidad": 593,
+   "fuera_de_rango": 0,
+   "saturacion_1000": 0,
+   "validos": 15913,
+   "pct_validos": 15.3
+  },
+  {
+   "variable": "so2",
+   "registros": 103872,
+   "sentinela": 95850,
+   "bandera_calidad": 835,
+   "fuera_de_rango": 0,
+   "saturacion_1000": 0,
+   "validos": 7187,
+   "pct_validos": 6.9
+  },
+  {
+   "variable": "pst",
+   "registros": 103872,
+   "sentinela": 103872,
+   "bandera_calidad": 0,
+   "fuera_de_rango": 0,
+   "saturacion_1000": 0,
+   "validos": 0,
+   "pct_validos": 0.0
+  },
+  {
+   "variable": "dviento_ssr",
+   "registros": 103872,
+   "sentinela": 35415,
+   "bandera_calidad": 21,
+   "fuera_de_rango": 0,
+   "saturacion_1000": 0,
+   "validos": 68436,
+   "pct_validos": 65.9
+  },
+  {
+   "variable": "haire10_ssr",
+   "registros": 103872,
+   "sentinela": 35591,
+   "bandera_calidad": 2610,
+   "fuera_de_rango": 0,
+   "saturacion_1000": 0,
+   "validos": 65671,
+   "pct_validos": 63.2
+  },
+  {
+   "variable": "p_ssr",
+   "registros": 103872,
+   "sentinela": 35399,
+   "bandera_calidad": 17488,
+   "fuera_de_rango": 0,
+   "saturacion_1000": 0,
+   "validos": 50985,
+   "pct_validos": 49.1
+  },
+  {
+   "variable": "pliquida_ssr",
+   "registros": 103872,
+   "sentinela": 52887,
+   "bandera_calidad": 618,
+   "fuera_de_rango": 0,
+   "saturacion_1000": 0,
+   "validos": 50367,
+   "pct_validos": 48.5
+  },
+  {
+   "variable": "rglobal_ssr",
+   "registros": 103872,
+   "sentinela": 35411,
+   "bandera_calidad": 1892,
+   "fuera_de_rango": 4,
+   "saturacion_1000": 0,
+   "validos": 66565,
+   "pct_validos": 64.1
+  },
+  {
+   "variable": "taire10_ssr",
+   "registros": 103872,
+   "sentinela": 35600,
+   "bandera_calidad": 14,
+   "fuera_de_rango": 0,
+   "saturacion_1000": 0,
+   "validos": 68258,
+   "pct_validos": 65.7
+  },
+  {
+   "variable": "vviento_ssr",
+   "registros": 103872,
+   "sentinela": 35953,
+   "bandera_calidad": 104,
+   "fuera_de_rango": 0,
+   "saturacion_1000": 0,
+   "validos": 67815,
+   "pct_validos": 65.3
+  }
+ ],
+ "beta_met": {
+  "lluvia": -0.0382,
+  "viento": -0.0977,
+  "radiacion": -0.0122,
+  "humedad": 0.1526,
+  "temperatura": 0.1372
+ },
+ "phi": [
+  0.5402,
+  0.1587,
+  0.2061
+ ],
+ "rmse_horizonte": [
+  {
+   "horizonte (h)": 1,
+   "Persistencia": 9.172,
+   "Climatología (ciclo)": 10.679,
+   "AR horario": 7.503,
+   "AR + memoria 24 h": 7.504,
+   "AR + memoria + meteo típica": 8.246
+  },
+  {
+   "horizonte (h)": 3,
+   "Persistencia": 12.7,
+   "Climatología (ciclo)": 9.581,
+   "AR horario": 8.139,
+   "AR + memoria 24 h": 7.849,
+   "AR + memoria + meteo típica": 8.296
+  },
+  {
+   "horizonte (h)": 6,
+   "Persistencia": 14.896,
+   "Climatología (ciclo)": 10.169,
+   "AR horario": 9.385,
+   "AR + memoria 24 h": 9.265,
+   "AR + memoria + meteo típica": 9.566
+  },
+  {
+   "horizonte (h)": 12,
+   "Persistencia": 14.336,
+   "Climatología (ciclo)": 10.717,
+   "AR horario": 10.487,
+   "AR + memoria 24 h": 10.645,
+   "AR + memoria + meteo típica": 10.769
+  },
+  {
+   "horizonte (h)": 24,
+   "Persistencia": 15.182,
+   "Climatología (ciclo)": 12.295,
+   "AR horario": 12.324,
+   "AR + memoria 24 h": 12.432,
+   "AR + memoria + meteo típica": 12.627
+  },
+  {
+   "horizonte (h)": 36,
+   "Persistencia": 14.791,
+   "Climatología (ciclo)": 9.657,
+   "AR horario": 9.666,
+   "AR + memoria 24 h": 9.832,
+   "AR + memoria + meteo típica": 9.976
+  }
+ ],
+ "residuos": {
+  "ks_normal": 0.0404,
+  "curtosis": 5.38
+ },
+ "sincronizacion": [
+  {
+   "horas sin sincronizar": 1,
+   "RMSE": 7.2,
+   "ancho_P5_P95": 19.688,
+   "% del error climatológico": 71.705
+  },
+  {
+   "horas sin sincronizar": 2,
+   "RMSE": 8.346,
+   "ancho_P5_P95": 22.82,
+   "% del error climatológico": 83.116
+  },
+  {
+   "horas sin sincronizar": 3,
+   "RMSE": 8.514,
+   "ancho_P5_P95": 23.61,
+   "% del error climatológico": 84.787
+  },
+  {
+   "horas sin sincronizar": 6,
+   "RMSE": 8.904,
+   "ancho_P5_P95": 27.993,
+   "% del error climatológico": 88.673
+  },
+  {
+   "horas sin sincronizar": 12,
+   "RMSE": 9.806,
+   "ancho_P5_P95": 24.552,
+   "% del error climatológico": 97.651
+  },
+  {
+   "horas sin sincronizar": 24,
+   "RMSE": 10.425,
+   "ancho_P5_P95": 30.06,
+   "% del error climatológico": 103.812
+  },
+  {
+   "horas sin sincronizar": 48,
+   "RMSE": 10.071,
+   "ancho_P5_P95": 31.845,
+   "% del error climatológico": 100.292
+  },
+  {
+   "horas sin sincronizar": 72,
+   "RMSE": 9.894,
+   "ancho_P5_P95": 30.463,
+   "% del error climatológico": 98.527
+  }
+ ],
+ "rmse_climatologia": 10.042,
+ "horizonte_predictibilidad_h": 12,
+ "alertas": [
+  {
+   "index": "Gemelo (p ≥ p*)",
+   "aciertos": 113.0,
+   "falsas_alarmas": 116.0,
+   "no_avisadas": 22.0,
+   "POD": 0.837,
+   "FAR": 0.5066,
+   "CSI": 0.4502,
+   "costo": 226.0,
+   "AUC": 0.9374,
+   "Brier": 0.0591
+  },
+  {
+   "index": "Persistencia (ayer > 37)",
+   "aciertos": 91.0,
+   "falsas_alarmas": 37.0,
+   "no_avisadas": 44.0,
+   "POD": 0.6741,
+   "FAR": 0.2891,
+   "CSI": 0.5291,
+   "costo": 257.0,
+   "AUC": 0.9019,
+   "Brier": NaN
+  },
+  {
+   "index": "Nunca alertar",
+   "aciertos": 0.0,
+   "falsas_alarmas": 0.0,
+   "no_avisadas": 135.0,
+   "POD": 0.0,
+   "FAR": 0.0,
+   "CSI": 0.0,
+   "costo": 675.0,
+   "AUC": NaN,
+   "Brier": NaN
+  },
+  {
+   "index": "Siempre alertar",
+   "aciertos": 135.0,
+   "falsas_alarmas": 797.0,
+   "no_avisadas": 0.0,
+   "POD": 1.0,
+   "FAR": 0.8552,
+   "CSI": 0.1448,
+   "costo": 797.0,
+   "AUC": NaN,
+   "Brier": 0.1239
+  }
+ ],
+ "p_star": 0.2,
+ "contingencia": [
+  {
+   "reduccion": "0 %",
+   "dias_excedencia_esperados": 152.21,
+   "alertas": 229,
+   "vs_sin_medida_%": 0.0
+  },
+  {
+   "reduccion": "10 %",
+   "dias_excedencia_esperados": 133.35,
+   "alertas": 186,
+   "vs_sin_medida_%": -12.391
+  },
+  {
+   "reduccion": "20 %",
+   "dias_excedencia_esperados": 115.423,
+   "alertas": 166,
+   "vs_sin_medida_%": -24.168
+  },
+  {
+   "reduccion": "30 %",
+   "dias_excedencia_esperados": 98.38,
+   "alertas": 149,
+   "vs_sin_medida_%": -35.366
+  }
+ ]
+}

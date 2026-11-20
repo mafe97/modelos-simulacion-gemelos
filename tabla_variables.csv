@@ -1,0 +1,15 @@
+Variable,Tipo,Cómo se modeló,Evidencia / fuente,Momento
+Llegadas de OT por día,Aleatoria,Binomial negativa: media 222 el lunes y 188 los demás días; r = 143 (sobredispersión),Conteos diarios de liberación del archivo 03,Antes
+Atributos de cada OT,Aleatoria (bootstrap),"Remuestreo de OT reales aptas: especialidad, subzona, municipio, complejidad, tiempo planeado, prioridad y días ANS",Archivo 03,Antes
+Días restantes del ANS,Parámetro por OT,"dias_restantes_ans menos extensiones registradas después de programar (corrección de fuga, 70 OT)",Archivos 03 y 07,Antes
+Tiempo de servicio,Aleatoria,"planeado × exp(N(μ, σ)) según complejidad (lognormal multiplicativa)","04: KS = 0,008, mejor de 4 candidatas",Después (calibración)
+Tiempo de desplazamiento,Aleatoria,media del municipio × Gamma(k = 12.3); + tiempo entre bases si apoya otra subzona,"04 (R² = 0,957) y coordenadas de 05",Después (calibración)
+Kilómetros,Derivada,desplazamiento × velocidad media por tipo de dirección,04,Después
+Incidente,Aleatoria,Bernoulli con logit(p) = -4.27 + 0.130 × posición de la OT en la jornada (fatiga),04: prueba de razón de verosimilitud,Después
+Visita fallida,Aleatoria,Bernoulli 4.4% (4.8% con incidente); la OT vuelve al día siguiente,04,Después
+Disponibilidad diaria de cada cuadrilla,Aleatoria,"Bernoulli p = 0,96 (ausencias, daños, capacitaciones)",Supuesto ilustrativo (no hay registro); se analiza en sensibilidad,Antes del día
+Capacidad de la jornada,Parámetro,540 min; una OT se asigna solo si traslado esperado + tiempo planeado caben en lo que queda,05,Antes
+Compatibilidad,Restricción,Misma especialidad siempre; misma subzona salvo apoyo inter-subzona (regla optimizada),05,Antes
+Costo,Derivada,"13.218 + 1,02·h·tarifa_h + 0,97·km·tarifa_km por visita (R² = 0,997)",04 y 05,Después
+Regla de programación,Decisión,"FIFO, aleatoria, vencimiento, menor duración, menor holgura, difusa y optimizada",Laboratorio del profesor + Taller 2,Decisión
+Estado del gemelo,Estado,"OT abiertas con su vencimiento, intentos y disponibilidad; día de la última sincronización",Sistema de información (simulado),Sincronización

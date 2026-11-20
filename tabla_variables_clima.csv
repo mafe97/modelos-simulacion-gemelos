@@ -1,0 +1,10 @@
+Variable,Tipo,Cómo se modeló,Fuente
+PM2.5 horario,Estado observado,log(PM2.5 + 1) para estabilizar la varianza (asimetría fuerte),Sensor de la estación; válido si bandera = 1
+"Ciclo diario c(hora, tipo de día)",Parámetro,"Media de log(PM2.5+1) por hora para laboral, sábado y domingo/festivo",Entrenamiento ene–ago
+Anomalía a_t,Estado del gemelo,"AR con memoria horaria (a_{t-1}, a_{t-2}) y de varios días (media de las últimas 24 h)",Mínimos cuadrados en entrenamiento
+Choque ε_t,Aleatoria,Remuestreo (bootstrap) de los residuos de entrenamiento; no se impone normalidad,Residuos del AR
+"Lluvia, viento, radiación, humedad, temperatura",Explicativas,Regresión de la anomalía sobre meteorología estandarizada (modelo explicativo),Sensores meteorológicos
+Meteorología futura,Supuesto,No se usa en el pronóstico: con valores típicos por hora no mejora; el gemelo no conoce el clima de mañana,Comparación B3
+Festivos,Parámetro,Calendario colombiano 2017 (domingo/festivo comparten ciclo),Calendario oficial
+Umbral de decisión,Parámetro,Promedio 24 h > 37 µg/m³,Resolución 2254 de 2017
+Contingencia vehicular,Decisión (escenario),Reduce en r la parte de PM2.5 sobre el fondo (P5) de 6:00 a 20:00 en días laborales,Supuesto ilustrativo
