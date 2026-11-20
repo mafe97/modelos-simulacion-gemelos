@@ -31,3 +31,6 @@ python build_nb_clima.py     # Gemelo 2 (usa Dataset/)
 ```
 
 El Gemelo 2 necesita la carpeta `Dataset/` del repositorio `mafe97/eda_analysis_dataset_kaggle` (curso ET0203) copiada en la raíz de este repositorio o junto a él. Las semillas aleatorias están fijas y documentadas en los notebooks.
+
+## Plataforma Next.js + PostgreSQL
+Carpeta `gemelo-ot-next/` (ver su README). La versión sin servidor está en `plataforma-html/`.
