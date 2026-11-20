@@ -35,8 +35,11 @@ RES = {}
 """)
 
 md("## Código del modelo\nLos módulos `calib.py` (calibración del Taller 2), `fuzzy_ot.py` (índice difuso del Taller 2) y `twin_core.py` (motor del gemelo) se incluyen a continuación para que el notebook sea autocontenido.")
-for f in ["calib.py", "fuzzy_ot.py", "twin_core.py"]:
-    code(f"# ===== {f} =====\n" + src(f).replace("from calib import leer, calibrar, ESPS, SUBZ\n", "").replace("    from fuzzy_ot import inferir\n", ""))
+for f in ["calib.py", "fuzzy_ot.py", "ortools_opt.py", "twin_core.py"]:
+    s_ = src(f).replace("from calib import leer, calibrar, ESPS, SUBZ\n", "").replace("    from fuzzy_ot import inferir\n", "").replace("                from ortools_opt import planificar\n", "")
+    if f == "ortools_opt.py":
+        s_ = s_.replace("from ortools.sat.python import cp_model", "try:\n    from ortools.sat.python import cp_model\nexcept ImportError:\n    import subprocess, sys; subprocess.run([sys.executable, '-m', 'pip', 'install', '-q', 'ortools'], check=True)\n    from ortools.sat.python import cp_model")
+    code(f"# ===== {f} =====\n" + s_)
 code(r"""
 P, aux, D = construir_parametros(DATA)
 print("OT en el pool de bootstrap:", len(P["pool"]["target"]), "| cuadrillas:", P["crew_esp"].size)
@@ -294,6 +297,9 @@ val = pd.DataFrame(filas, columns=["Variable", "Calibrado 2025", "Observado 2026
 display(val); val.to_csv("validacion_2026.csv", index=False); RES["validacion_2026"] = val.to_dict("records")
 """)
 md("Si los parámetros de 2026 caen cerca de los de 2025 y el KS se mantiene bajo, el gemelo puede seguir operando sin recalibrar; si una variable se desvía (por ejemplo, el volumen semanal), es la señal para recalibrar ese componente. Esta es la diferencia entre una simulación y un gemelo: el gemelo se valida y se actualiza continuamente.")
+
+from nb_extra_a8 import extras
+extras(md, code)
 
 # ---------------------------------------------------------------- C chaos
 md(r"""

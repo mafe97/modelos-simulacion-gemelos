@@ -365,5 +365,229 @@
    "alertas": 149,
    "vs_sin_medida_%": -35.366
   }
- ]
+ ],
+ "mapa": {
+  "municipios": 10,
+  "estaciones_con_datos": 19,
+  "malla_km": 0.3,
+  "idw_potencia": 2,
+  "crs": "EPSG:3116"
+ },
+ "ortools_clima": {
+  "base_dias": 161.79666666666665,
+  "uniforme_20": {
+   "costo": 159,
+   "dias": 122.85666666666665
+  },
+  "frontera": [
+   {
+    "presupuesto": 0,
+    "dias_esperados": 161.79,
+    "evitados": 0.006666666666660603,
+    "niveles": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "gasto": 0
+   },
+   {
+    "presupuesto": 20,
+    "dias_esperados": 156.31,
+    "evitados": 5.48666666666665,
+    "niveles": [
+     1,
+     1,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "gasto": 20
+   },
+   {
+    "presupuesto": 40,
+    "dias_esperados": 147.63,
+    "evitados": 14.166666666666657,
+    "niveles": [
+     0,
+     2,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1
+    ],
+    "gasto": 40
+   },
+   {
+    "presupuesto": 60,
+    "dias_esperados": 138.86,
+    "evitados": 22.93666666666664,
+    "niveles": [
+     0,
+     1,
+     0,
+     0,
+     0,
+     0,
+     0,
+     3
+    ],
+    "gasto": 56
+   },
+   {
+    "presupuesto": 80,
+    "dias_esperados": 131.57,
+    "evitados": 30.22666666666666,
+    "niveles": [
+     0,
+     2,
+     1,
+     0,
+     0,
+     0,
+     0,
+     3
+    ],
+    "gasto": 78
+   },
+   {
+    "presupuesto": 100,
+    "dias_esperados": 124.97,
+    "evitados": 36.826666666666654,
+    "niveles": [
+     0,
+     3,
+     1,
+     0,
+     1,
+     0,
+     0,
+     3
+    ],
+    "gasto": 99
+   },
+   {
+    "presupuesto": 120,
+    "dias_esperados": 120.42,
+    "evitados": 41.37666666666665,
+    "niveles": [
+     0,
+     3,
+     2,
+     1,
+     1,
+     0,
+     0,
+     3
+    ],
+    "gasto": 118
+   },
+   {
+    "presupuesto": 140,
+    "dias_esperados": 116.31,
+    "evitados": 45.48666666666665,
+    "niveles": [
+     0,
+     3,
+     2,
+     2,
+     2,
+     0,
+     0,
+     3
+    ],
+    "gasto": 136
+   },
+   {
+    "presupuesto": 160,
+    "dias_esperados": 112.88,
+    "evitados": 48.91666666666666,
+    "niveles": [
+     0,
+     3,
+     3,
+     2,
+     3,
+     0,
+     0,
+     3
+    ],
+    "gasto": 154
+   },
+   {
+    "presupuesto": 180,
+    "dias_esperados": 109.6,
+    "evitados": 52.19666666666666,
+    "niveles": [
+     0,
+     3,
+     3,
+     2,
+     3,
+     1,
+     2,
+     3
+    ],
+    "gasto": 180
+   },
+   {
+    "presupuesto": 200,
+    "dias_esperados": 107.0,
+    "evitados": 54.79666666666665,
+    "niveles": [
+     0,
+     3,
+     3,
+     3,
+     3,
+     2,
+     2,
+     3
+    ],
+    "gasto": 199
+   },
+   {
+    "presupuesto": 220,
+    "dias_esperados": 105.7,
+    "evitados": 56.09666666666665,
+    "niveles": [
+     0,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3
+    ],
+    "gasto": 217
+   },
+   {
+    "presupuesto": 240,
+    "dias_esperados": 104.7,
+    "evitados": 57.09666666666665,
+    "niveles": [
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3
+    ],
+    "gasto": 240
+   }
+  ]
+ }
 }

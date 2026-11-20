@@ -389,6 +389,100 @@
    "KS (estandarizado)": "—"
   }
  ],
+ "ortools_tabla": [
+  {
+   "regla": "FIFO",
+   "incumpl": 0.179,
+   "completadas": 459.9167,
+   "abiertas_vencidas": 74.4,
+   "min_desplaz": 24092.0888,
+   "costo_por_ot": 238566.8511,
+   "utilizacion": 0.7533
+  },
+  {
+   "regla": "OPTIMIZADA",
+   "incumpl": 0.1058,
+   "completadas": 497.8333,
+   "abiertas_vencidas": 38.65,
+   "min_desplaz": 28002.1853,
+   "costo_por_ot": 239570.9409,
+   "utilizacion": 0.8182
+  },
+  {
+   "regla": "ORTOOLS",
+   "incumpl": 0.0647,
+   "completadas": 497.325,
+   "abiertas_vencidas": 25.525,
+   "min_desplaz": 28738.4078,
+   "costo_por_ot": 241954.229,
+   "utilizacion": 0.8234
+  }
+ ],
+ "ortools_diferencias": [
+  {
+   "comparacion": "ORTOOLS − FIFO",
+   "diff_media": -0.1144,
+   "IC95_inf": -0.1173,
+   "IC95_sup": -0.1114,
+   "pct_semanas_mejor": 100.0
+  },
+  {
+   "comparacion": "ORTOOLS − OPTIMIZADA",
+   "diff_media": -0.0411,
+   "IC95_inf": -0.0445,
+   "IC95_sup": -0.0377,
+   "pct_semanas_mejor": 98.3333
+  },
+  {
+   "comparacion": "OPTIMIZADA − FIFO",
+   "diff_media": -0.0732,
+   "IC95_inf": -0.0767,
+   "IC95_sup": -0.0698,
+   "pct_semanas_mejor": 100.0
+  }
+ ],
+ "ortools_frontera": [
+  {
+   "regla": "FIFO",
+   "n": 120,
+   "incumpl": 0.179,
+   "min_desplaz": 24092.0888,
+   "costo_por_ot": 238566.8511,
+   "w_desp": NaN
+  },
+  {
+   "regla": "OPTIMIZADA",
+   "n": 120,
+   "incumpl": 0.1058,
+   "min_desplaz": 28002.1853,
+   "costo_por_ot": 239570.9409,
+   "w_desp": 4.0
+  },
+  {
+   "regla": "ORTOOLS",
+   "n": 120,
+   "incumpl": 0.0647,
+   "min_desplaz": 28738.4078,
+   "costo_por_ot": 241954.229,
+   "w_desp": 4.0
+  },
+  {
+   "regla": "ORTOOLS_w2",
+   "n": 60,
+   "incumpl": 0.052,
+   "min_desplaz": 30163.61,
+   "costo_por_ot": 247027.4362,
+   "w_desp": 2.0
+  },
+  {
+   "regla": "ORTOOLS_w1",
+   "n": 60,
+   "incumpl": 0.0501,
+   "min_desplaz": 30784.4091,
+   "costo_por_ot": 249220.6666,
+   "w_desp": 1.0
+  }
+ ],
  "lorenz": {
   "lyap_pendiente": 0.905,
   "lyap_benettin": 0.922,

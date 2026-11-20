@@ -21,6 +21,8 @@ El **primer gemelo** representa la operación de 40 cuadrillas que atienden órd
 
 El **segundo gemelo**, de tema libre, representa la calidad del aire en 8 estaciones del Valle de Aburrá con los datos horarios de 2017 de la red SIATA. Pronostica con 300 escenarios la probabilidad de que el promedio diario de PM2.5 supere 37 µg/m³ al día siguiente. En el periodo de prueba detecta el 84 % de los episodios (AUC = 0,94), supera a la regla de persistencia y permite evaluar una medida de contingencia antes de aplicarla.
 
+Ambos gemelos usan además **Google OR-Tools (CP-SAT)** para optimizar. En el de cuadrillas, un modelo de asignación con capacidad que reparte todo el trabajo del día reduce el incumplimiento a 6,5 % (frente a 17,9 % de FIFO y 10,6 % de la regla optimizada en 120 semanas de prueba). En el de aire, un modelo de mochila de elección múltiple decide en qué zonas aplicar la contingencia vehicular con un presupuesto limitado, y se acompaña de un **mapa de calor por zonas** del valle elaborado con GeoPandas.
+
 La **teoría del caos** se estudia con el sistema de Lorenz y el mapa logístico, y se contrasta con los dos gemelos: la atmósfera tiene un horizonte de predicción limitado, mientras que la programación de cuadrillas resultó estocástica pero no caótica.
 
 **Palabras clave:** gemelo digital, simulación de Montecarlo, programación de cuadrillas, calidad del aire, PM2.5, asimilación de datos, teoría del caos.
@@ -59,6 +61,8 @@ Si la copia no se actualiza, el gemelo envejece: decide sobre un sistema que ya 
 ### 3.2 Reglas de despacho y optimización por simulación
 
 Las reglas FIFO, vencimiento más próximo (EDD), menor duración (SPT) y menor holgura son clásicas en programación de operaciones (Pinedo, 2016). Cuando el sistema es demasiado complejo para optimizarlo de forma analítica, se puede usar **optimización por simulación**: se parametriza una regla, se evalúa cada combinación de parámetros en muchos escenarios simulados y se elige la mejor. Para no premiar el azar, la elección se hace en unos escenarios (entrenamiento) y la evaluación en otros distintos (prueba).
+
+Cuando el problema se puede escribir como un modelo matemático con restricciones, se resuelve con un solver. **Google OR-Tools** incluye CP-SAT, un solver de programación por restricciones con variables enteras (Perron & Didier, 2024). Los dos problemas de este trabajo son de la familia de la **mochila** (Martello & Toth, 1990): repartir un recurso limitado (la jornada de las cuadrillas o el presupuesto de la contingencia) entre opciones con distinto beneficio.
 
 ### 3.3 Asimilación de datos y pronóstico por conjuntos
 
@@ -187,6 +191,24 @@ La *deuda de ANS* suma las OT terminadas tarde y las que siguen abiertas ya venc
 
 Los tiempos y los incidentes se mantienen estables, así que el gemelo puede operar en 2026 sin recalibrarlos. El volumen semanal bajó cerca de 6 %: esa es la parte del modelo que conviene actualizar.
 
+### 5.7 Optimización con Google OR-Tools
+
+La regla optimizada decide una OT a la vez. Se probó reemplazarla por un modelo de **asignación con capacidad** resuelto cada mañana y por especialidad con CP-SAT. La variable x(o,k) vale 1 si la OT o se asigna a la cuadrilla k. Se maximiza el valor de las OT salvadas menos el traslado ponderado, con dos restricciones: cada OT va a lo sumo a una cuadrilla y la suma de traslado y servicio estimados de cada cuadrilla cabe en la jornada. El valor de una OT crece cuanto más cerca está de vencer; se permite el apoyo entre subzonas. El plan decide qué OT atiende primero cada cuadrilla; después el simulador sigue con el mismo despacho y las mismas fallas aleatorias de la regla optimizada. El solver se configuró de forma determinista (un hilo, límite de tiempo determinista, semilla fija) para que cada semana dé siempre el mismo resultado.
+
+**Tabla 3b.** Regla con OR-Tools frente a las demás (120 semanas de prueba, las mismas para todas las reglas).
+
+| Regla | Incumplimiento medio | OT completadas | Abiertas vencidas | Desplazamiento (min) | Costo por OT (COP) |
+|---|---|---|---|---|---|
+| FIFO | 17,9 % | 460 | 74,4 | 24.092 | 238.567 |
+| Optimizada | 10,6 % | 498 | 38,7 | 28.002 | 239.571 |
+| **OR-Tools** | **6,5 %** | 497 | **25,5** | 28.738 | 241.954 |
+
+La diferencia entre OR-Tools y la regla optimizada es de −4,1 puntos porcentuales (IC 95 % pareado: −4,5 a −3,8) y OR-Tools es mejor en el 98 % de las semanas; frente a FIFO es mejor en el 100 %. El costo por OT casi no cambia (+1 %) y el desplazamiento sube cerca de 3 %. Bajar el peso del traslado a 2 o a 1 lleva el incumplimiento a 5,2 % y 5,0 % (con 60 semanas), con más desplazamiento y más costo por OT: es una perilla de decisión de la empresa. Gana porque ve el conjunto: reparte el día para que quepan las OT más urgentes de todas las cuadrillas a la vez. Límites: usa tiempos estimados y no los reales, y la función de valor de cada OT es un diseño, no un ajuste a datos.
+
+![OR-Tools en el gemelo de cuadrillas](../figs/a8_ortools.png){width=16cm}
+
+*Figura 3b. Incumplimiento semanal con OR-Tools, su distribución y la frontera entre cumplimiento y desplazamiento.*
+
 ## 6. Gemelo 2: calidad del aire y clima en el Valle de Aburrá
 
 ### 6.1 Validación del conjunto de datos
@@ -276,6 +298,36 @@ Las probabilidades del gemelo son confiables: cuando pronostica 30 %, el episodi
 
 El escenario es ilustrativo (no se basa en un inventario de emisiones), pero muestra la función del gemelo: estimar el efecto de una medida antes de decretarla.
 
+### 6.6 Mapa de calor por zonas
+
+A partir de la sugerencia del docente de usar librerías geoespaciales, se elaboró un croquis del valle con **GeoPandas, Shapely y PyProj**, la misma pila (GDAL, GEOS y PROJ) sobre la que funciona QGIS. QGIS es una aplicación de escritorio y no se pudo instalar en el entorno de trabajo; con estas librerías se hicieron las operaciones equivalentes: reproyección de la capa a EPSG:3116, unión espacial de cada estación con su municipio, recorte y simplificación de los polígonos, interpolación IDW (potencia 2, malla de 0,3 km) y estadística zonal (promedio de la superficie dentro de cada municipio). Los límites son del Marco Geoestadístico Nacional (DANE, 2018); el río Medellín es un trazo esquemático.
+
+![Mapa de calor por zonas](../clima/figs_clima/b7_mapa_calor.png){width=16cm}
+
+*Figura 7b. Mapa de calor por zonas: superficie IDW a las 8:00 de un día laboral y promedios zonales de un día laboral y de un domingo o festivo.*
+
+A las 8:00 de un día laboral el promedio zonal es más alto en el sur del valle (Sabaneta ≈ 41 µg/m³, Itagüí ≈ 39, Caldas y La Estrella ≈ 38) y más bajo en el norte (Barbosa ≈ 23, Copacabana ≈ 27, Bello ≈ 29). En domingo y festivo el PM2.5 típico baja en todas las estaciones con datos. El mapa es una **suposición espacial** (dos puntos cercanos se parecen): lejos de las estaciones el valor es una estimación. El mismo mapa se programó de forma interactiva en `gemelo_clima.html`, con controles de hora, mes y tipo de día, vista continua o por municipio, y el efecto de la contingencia.
+
+### 6.7 Optimización con Google OR-Tools: ¿dónde aplicar la contingencia?
+
+En 6.5 la medida se aplicaba igual en todas partes. Aquí se pregunta dónde conviene aplicarla con un presupuesto B limitado. Es una **mochila de elección múltiple** que se resuelve con CP-SAT: la variable x(s,j) vale 1 si la estación o zona s recibe el nivel de reducción j (0, 10, 20 o 30 %); cada zona recibe exactamente un nivel, el gasto total no supera B y se minimiza la suma de los días de excedencia esperados d(s,j) de las opciones elegidas, que el gemelo calcula con 300 escenarios. Los costos por nivel son **ilustrativos** (proporcionales al tráfico de la zona).
+
+**Tabla 9b.** Plan óptimo según el presupuesto (suma de 8 estaciones, septiembre–diciembre).
+
+| Presupuesto | Días de excedencia esperados | Evitados | Estaciones con medida |
+|---|---|---|---|
+| 0 | 161,8 | — | ninguna |
+| 40 | 147,6 | 14,2 | 12 (20 %) y 48 (10 %) |
+| 100 | 125,0 | 36,8 | 12 y 48 al 30 %; 25 y 31 al 10 % |
+| 155 | 112,9 | 48,9 | 12, 25, 31 y 48 al 30 %; 28 al 20 % |
+| Uniforme 20 % (costo 159) | 122,9 | 38,9 | todas |
+
+![Frontera de la optimización de la contingencia](../clima/figs_clima/b8_ortools_contingencia.png){width=16cm}
+
+*Figura 7c. Frontera presupuesto–días esperados del plan óptimo frente a la reducción uniforme, y zonas elegidas según el presupuesto.*
+
+El óptimo concentra la medida donde hay más días por evitar por unidad de costo, sobre todo en la estación 48, y deja sin medida las zonas que casi nunca exceden el límite (3, 38 y 44). Con unas 155 unidades deja 113 días esperados frente a 123 de la medida uniforme, y con 100 unidades (37 % menos de presupuesto) llega a 125, casi lo mismo. El resultado depende de los costos, que son supuestos, y de que la reducción de tráfico se traduzca en la reducción de PM2.5 supuesta en 6.5.
+
 ## 7. Teoría del caos
 
 ### 7.1 Sistema de Lorenz
@@ -315,7 +367,8 @@ En el **Gemelo 2** el error crece con las horas sin datos y alcanza el del prome
 2. En las cuadrillas, la mejora más grande no viene del orden de atención sino de **usar las cuadrillas disponibles en otras subzonas**. La regla optimizada reduce el incumplimiento de 18,0 % a 10,5 % sin subir el costo por OT.
 3. El gemelo de cuadrillas confirma el hallazgo del Taller 2: con la jornada nominal la capacidad no alcanza; ninguna regla sustituye cuadrillas.
 4. El gemelo de calidad del aire convierte datos horarios en una probabilidad útil para decidir alertas: detecta el 84 % de los episodios del día siguiente y es mejor que la regla de persistencia.
-5. La teoría del caos explica por qué el gemelo de aire pierde capacidad de predicción en horas y el de cuadrillas no: la frecuencia de sincronización se debe ajustar a la naturaleza del sistema.
+5. Optimizar con un solver (Google OR-Tools) supera a las reglas locales: en las cuadrillas baja el incumplimiento a 6,5 % frente a 10,6 % de la regla optimizada, y en el aire concentra la contingencia donde rinde más (113 días esperados frente a 123 de una medida uniforme con el mismo presupuesto).
+6. La teoría del caos explica por qué el gemelo de aire pierde capacidad de predicción en horas y el de cuadrillas no: la frecuencia de sincronización se debe ajustar a la naturaleza del sistema.
 
 ## 9. Limitaciones y trabajo futuro
 
@@ -325,6 +378,7 @@ En el **Gemelo 2** el error crece con las horas sin datos y alcanza el del prome
   - La jornada efectiva de 850 minutos sale de los registros, no de un contrato.
 - **Alcance del Gemelo 2.**
   - Usa un solo año y no incorpora pronóstico meteorológico.
+  - El mapa usa límites municipales simplificados y un río esquemático; el IDW supone que lo cercano se parece. Los costos del optimizador de contingencia son ilustrativos.
   - Cada estación es independiente: no se modela el transporte de contaminantes entre estaciones.
 - **Trabajo futuro.**
   - Conectar el Gemelo 2 a un pronóstico meteorológico real.
@@ -349,6 +403,14 @@ Lorenz, E. N. (1963). Deterministic nonperiodic flow. *Journal of the Atmospheri
 
 Ministerio de Ambiente y Desarrollo Sostenible. (2017). *Resolución 2254 de 2017, por la cual se adopta la norma de calidad del aire ambiente*.
 
+Martello, S., & Toth, P. (1990). *Knapsack problems: Algorithms and computer implementations*. Wiley.
+
+Perron, L., & Didier, F. (2024). *CP-SAT*. Google OR-Tools. https://developers.google.com/optimization
+
+Jordahl, K., et al. (2020). *geopandas/geopandas* (Zenodo). https://doi.org/10.5281/zenodo.3946761
+
+Shepard, D. (1968). A two-dimensional interpolation function for irregularly-spaced data. *Proceedings of the 23rd ACM National Conference*, 517–524.
+
 Pinedo, M. L. (2016). *Scheduling: Theory, algorithms, and systems* (5.ª ed.). Springer.
 
 Strogatz, S. H. (2015). *Nonlinear dynamics and chaos* (2.ª ed.). Westview Press.
@@ -360,10 +422,11 @@ Wilks, D. S. (2019). *Statistical methods in the atmospheric sciences* (4.ª ed.
 - **Notebooks:**
   - `TallerFinal_Gemelo_Cuadrillas_Caos.ipynb` (Gemelo 1 y teoría del caos).
   - `TallerFinal_Gemelo2_Clima_Aire.ipynb` (Gemelo 2).
-- **Código:** `twin_core.py`, `calib.py`, `fuzzy_ot.py`, `load_aire.py`, `clima_core.py`.
+- **Código:** `twin_core.py`, `calib.py`, `fuzzy_ot.py`, `ortools_opt.py`, `load_aire.py`, `clima_core.py`, `prepara_mapa.py`, `mapa_estatico.py`, `ortools_clima.py`.
+- **Dependencias nuevas:** `ortools`, `geopandas`, `shapely`, `pyproj`.
 - **Semillas:**
   - Realidad del Gemelo 1: 42–47.
   - Gemelo: 777.
   - Optimización: entrenamiento 100000–100199 y prueba 200000–200999.
-- **Gemelos interactivos:** `gemelo_cuadrillas.html` funciona sin conexión.
+- **Gemelos interactivos:** `gemelo_cuadrillas.html` y `gemelo_clima.html` (mapa de calor y optimizador) funcionan sin conexión.
 - **Advertencia:** los resultados del Gemelo 1 son simulados con datos sintéticos pedagógicos. Los del Gemelo 2 usan mediciones reales de 2017 de la red SIATA.

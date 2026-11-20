@@ -228,6 +228,8 @@ plt.figure(figsize=(6, 3.6)); plt.bar(exp.reduccion, exp.dias_excedencia_esperad
 plt.ylabel("días estación con excedencia (esperados)"); plt.title("Sep–dic, 8 estaciones: efecto de reducir emisiones de tráfico"); plt.tight_layout(); plt.savefig(FIG/"b6_contingencia.png", bbox_inches="tight"); plt.show()
 """)
 md("**Cuidado con la interpretación.** La reducción se aplica a la parte de PM2.5 por encima del fondo, solo en horas de tráfico de días laborales; es un supuesto ilustrativo, no un modelo de emisiones. Sirve para comparar órdenes de magnitud y para mostrar cómo el gemelo permite experimentar *antes* de decretar una medida, que es su función.")
+from nb_extra_clima import extras
+extras(md, code)
 code(r"""
 Path("resultados_gemelo_clima.json").write_text(json.dumps(RES, indent=1, default=str, ensure_ascii=False), encoding="utf-8")
 print("Resultados en resultados_gemelo_clima.json")

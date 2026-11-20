@@ -18,5 +18,5 @@ Hito: **Entrega 25 de noviembre de 2026** · Tablero: Por hacer → En progreso 
 | 12 | Informe en Word | `TallerFinal_Gemelos_Digitales.docx` | Hecho |
 | 13 | Presentación para la sustentación | Presentación "Taller Final · Gemelos Digitales" (exportar a PPTX) | Hecho |
 | 14 | Completar nombres del equipo en informe y presentación | — | Por hacer |
-| 15 | Subir entrega al repositorio del curso | `mafe97/modelos-simulacion-gemelos` (privado) | Hecho |
+| 15 | Subir entrega al repositorio del curso | Repositorio GitHub | Por hacer |
 | 16 | Ensayo de la sustentación | — | Por hacer |

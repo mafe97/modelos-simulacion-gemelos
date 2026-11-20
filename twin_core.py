@@ -14,6 +14,7 @@ from calib import leer, calibrar, ESPS, SUBZ
 CAP = 540            # minutos de jornada
 MAXA = 4             # intentos pre-sorteados por OT
 RULES = ["FIFO", "ALEATORIA", "VENCIMIENTO", "MENOR_DURACION", "MENOR_HOLGURA", "DIFUSA", "OPTIMIZADA"]
+RULES_ORT = RULES + ["ORTOOLS"]   # + regla con plan de asignación resuelto por Google OR-Tools (CP-SAT)
 BASELINE = ["FIFO", "ALEATORIA"]
 
 
@@ -134,7 +135,7 @@ def clave(rule, c, dia, est_desp, est_tot, ots, P, cfg):
     if rule == "DIFUSA":
         prio = P["pool"]["prioridad"][ots["idx"][c]]
         return -_urg_vec(prio, ots["deadline"][c] - dia)
-    if rule == "OPTIMIZADA":
+    if rule in ("OPTIMIZADA", "ORTOOLS"):
         theta, w = cfg.get("theta", 1), cfg.get("w_desp", 1.0)
         rest = ots["deadline"][c] - dia
         tier = np.where(rest <= theta, 0, 1)
@@ -154,7 +155,7 @@ def simular(ots, P, rule, dia0, ndias, seed_crew, cfg=None, f_dur=1.0, f_desp=1.
     if crews is not None:
         ce, cs = crews
     ncrew = ce.size
-    help_on = cfg.get("ayuda", False) if rule == "OPTIMIZADA" else False
+    help_on = cfg.get("ayuda", False) if rule == "OPTIMIZADA" else (rule == "ORTOOLS")
     a0, bh, bk = P["costo_coef"]
     ia, ib = P["inc_logit"]
     pf0, pf1 = P["p_fallo"]
@@ -180,6 +181,13 @@ def simular(ots, P, rule, dia0, ndias, seed_crew, cfg=None, f_dur=1.0, f_desp=1.
             heapq.heapify(heap)
             cand_e = np.nonzero(abiertas & (esp == e))[0]
             tomadas = np.zeros(cand_e.size, bool)
+            plan = None
+            if rule == "ORTOOLS" and cand_e.size and heap:
+                from ortools_opt import planificar
+                ks = np.array([h[1] for h in heap])
+                est_d_m = desp_m[cand_e][:, None] + np.where(sub[cand_e][:, None] == cs[ks][None, :], 0.0, extra[cs[ks][None, :], sub[cand_e][:, None]])
+                asg, _ = planificar(ots["deadline"][cand_e] - dia, est_d_m + target[cand_e][:, None], est_d_m, theta=cfg.get("theta", 2), gamma=cfg.get("w_desp", 1.0) * 0.5, cap=cap)
+                plan = np.full(cand_e.size, -1); plan[asg >= 0] = ks[asg[asg >= 0]]
             while heap and cand_e.size:
                 t, k, pos = heapq.heappop(heap)
                 resto = cap - t
@@ -199,6 +207,10 @@ def simular(ots, P, rule, dia0, ndias, seed_crew, cfg=None, f_dur=1.0, f_desp=1.
                 if help_on:
                     # el apoyo a otra subzona solo se usa si no queda nada propio que quepa
                     key = key + np.where(sub[cset] == cs[k], 0, 1e9)
+                if plan is not None:
+                    # las OT que el solver asignó a esta cuadrilla van primero; luego el resto (como la regla optimizada)
+                    asignado = plan[np.searchsorted(cand_e, cset)] == k
+                    key = key + np.where(asignado, -1e12, 0.0)
                 j = int(np.argmin(key))
                 o = cset[j]
                 a = min(ots["intentos"][o], MAXA - 1)
