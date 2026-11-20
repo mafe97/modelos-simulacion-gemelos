@@ -13,3 +13,6 @@
 - OR-Tools en el Gemelo 1 (sección A8): `ortools_opt.py` (regla `ORTOOLS` en `twin_core.py`), resultados de 120 semanas en `ortools_semanas.csv`.
 - OR-Tools en el Gemelo 2 (sección B8): `ortools_clima.py`, resultados en `ortools_clima.json`.
 - Dependencias: `pip install ortools geopandas shapely pyproj openpyxl xlrd`. El mapa descarga una vez los límites municipales (`mpio.geojson`, DANE 2018).
+
+## Plataforma Next.js + PostgreSQL
+Carpeta `gemelo-ot-next/` (instrucciones en su README: `docker compose up -d`, `npm install`, `npm run db:seed`, `npm run dev`). La versión sin servidor está en `plataforma-html/`.
