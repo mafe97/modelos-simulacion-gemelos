@@ -30,23 +30,24 @@ svg text { font-size: 10.5px; fill: var(--muted); font-family: ui-monospace, Men
 svg text.ink { fill: var(--ink); } svg text.ink2 { fill: var(--ink2); }
 
 @layer components {
-  .panel { @apply min-w-0 rounded-xl border border-rule bg-panel p-4; }
-  .btn { @apply inline-flex items-center justify-center rounded-lg border border-rule bg-panel px-3 py-1.5 text-sm font-semibold text-ink transition hover:bg-band disabled:cursor-not-allowed disabled:opacity-45 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue; }
-  .btn-primary { @apply border-accent bg-accent text-on-accent hover:bg-accent hover:brightness-110; }
+  .panel { @apply min-w-0 rounded-2xl border border-rule bg-panel p-5 shadow-sm transition hover:shadow-md; }
+  .btn { @apply inline-flex items-center justify-center rounded-xl border border-rule bg-panel px-3.5 py-1.5 text-sm font-semibold text-ink transition hover:bg-band disabled:cursor-not-allowed disabled:opacity-45 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue; }
+  .btn-primary { @apply border-accent bg-accent text-on-accent shadow-md shadow-accent/20 hover:-translate-y-px hover:bg-accent hover:brightness-110; }
   .pill { @apply inline-block whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-semibold; }
   .pill.good { @apply bg-good-soft text-good; } .pill.warn { @apply bg-warn-soft text-warn; } .pill.bad { @apply bg-bad-soft text-bad; }
   .pill.info { @apply bg-blue-soft text-blue; } .pill.acc { @apply bg-accent-soft text-accent; } .pill.mute { @apply bg-band text-muted; }
   .tbl { @apply w-full border-collapse text-[13px] num; }
+  .tbl thead th { @apply bg-band; }
   .tbl th { @apply whitespace-nowrap border-b border-rule px-2 py-1.5 text-right text-[11px] font-semibold uppercase tracking-wide text-muted; }
   .tbl td { @apply whitespace-nowrap border-b border-grid px-2 py-1.5 text-right; }
   .tbl th.t, .tbl td.t { @apply text-left; }
   .tbl tr.best td { @apply bg-accent-soft font-semibold; }
-  .callout { @apply rounded-lg border-l-4 p-3 text-sm; }
+  .callout { @apply rounded-xl border-l-4 p-3 text-sm; }
   .callout.good { @apply border-good bg-good-soft; } .callout.warn { @apply border-warn bg-warn-soft; }
   .callout.bad { @apply border-bad bg-bad-soft; } .callout.info { @apply border-blue bg-blue-soft; }
   .callout p { @apply mt-1 text-ink2; }
   .prose-doc { @apply max-w-3xl text-[15px] leading-relaxed text-ink2; }
-  .prose-doc h2 { @apply mb-2 mt-10 font-head text-xl font-bold text-ink; }
+  .prose-doc h2 { @apply mb-2 mt-10 font-head text-2xl font-extrabold text-ink; }
   .prose-doc p { @apply my-2 max-w-none; } .prose-doc ol { @apply my-2 list-decimal space-y-1 pl-6; } .prose-doc ul { @apply my-2 list-disc space-y-1 pl-6; }
   .prose-doc b { @apply text-ink; } .prose-doc table { @apply my-3 w-full border-collapse text-[13px]; }
   .prose-doc th { @apply border-b border-rule px-2 py-1 text-left font-semibold text-ink; } .prose-doc td { @apply border-b border-grid px-2 py-1 align-top; }

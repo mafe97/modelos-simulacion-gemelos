@@ -1,7 +1,7 @@
 import type { Config } from "tailwindcss";
 
 // Los colores salen de variables CSS (claro/oscuro) definidas en app/globals.css
-const v = (n: string) => `var(--${n})`;
+const v = (n: string) => `color-mix(in srgb, var(--${n}) calc(<alpha-value> * 100%), transparent)`;
 const config: Config = {
   darkMode: ["class", '[data-theme="dark"]'],
   content: ["./app/**/*.{ts,tsx}", "./components/**/*.{ts,tsx}", "./lib/**/*.{ts,tsx}"],
