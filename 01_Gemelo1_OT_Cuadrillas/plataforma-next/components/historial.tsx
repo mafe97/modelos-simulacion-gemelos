@@ -14,9 +14,9 @@ export function Historial() {
   if (!h) return <p className="text-muted">Cargando…</p>;
   return (
     <>
-      <Panel id="h1" title="Corridas del simulador" tag={`${h.simulaciones.length} guardadas`}>
+      <Panel id="h1" title="Corridas de la demo" tag={`${h.simulaciones.length} guardadas`}>
         <Wrap><table className="tbl"><thead><tr><th>#</th><th className="t">Fecha</th><th>Semilla</th><th>Días</th><th className="t">Regla</th><th>Cuadrillas</th><th>Jornada</th><th>Deuda ANS</th><th>Incumpl.</th><th>Terminadas</th></tr></thead>
-          <tbody>{h.simulaciones.length ? h.simulaciones.map((r: any) => <tr key={r.id}><td>{r.id}</td><td className="t">{f(r.creada)}</td><td>{r.semilla}</td><td>{r.dias}</td><td className="t">{r.regla}</td><td>{r.cuadrillas}</td><td>{r.jornada}</td><td>{r.deuda_ans}</td><td>{pct(r.incumplimiento)}</td><td>{r.terminadas}</td></tr>) : <tr><td className="t text-muted">Aún no hay corridas. Use «Guardar corrida» en el Simulador.</td></tr>}</tbody></table></Wrap>
+          <tbody>{h.simulaciones.length ? h.simulaciones.map((r: any) => <tr key={r.id}><td>{r.id}</td><td className="t">{f(r.creada)}</td><td>{r.semilla}</td><td>{r.dias}</td><td className="t">{r.regla}</td><td>{r.cuadrillas}</td><td>{r.jornada}</td><td>{r.deuda_ans}</td><td>{pct(r.incumplimiento)}</td><td>{r.terminadas}</td></tr>) : <tr><td className="t text-muted">Aún no hay corridas. Use «Guardar corrida» en la Demo.</td></tr>}</tbody></table></Wrap>
       </Panel>
       <div className="grid min-w-0 items-start gap-4 md:grid-cols-2">
         <Panel id="h2" title="Decisiones del tablero" tag={`${h.decisiones.length}`}>

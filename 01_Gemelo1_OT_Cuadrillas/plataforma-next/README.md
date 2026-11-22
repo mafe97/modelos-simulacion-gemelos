@@ -1,7 +1,7 @@
-# Plataforma Gemelo de OT · Next.js + Tailwind CSS + PostgreSQL
+# Cuadriga · Next.js + Tailwind CSS + PostgreSQL
 
 Gemelo digital de la programación de cuadrillas para órdenes de trabajo (Modelos y Simulación).
-Cinco secciones, en español y con tema claro/oscuro: **Simulador**, **Comparación** (estadística y gráficos),
+Cinco secciones, en español y con tema claro/oscuro: **Demo**, **Comparación** (estadística y gráficos),
 **Tablero de decisión**, **Documentos** (guía y glosario) e **Historial** (lo guardado en la base).
 
 ## Arquitectura
@@ -37,4 +37,4 @@ npm run dev                   # http://localhost:3000
 ## Notas
 
 - Los datos son sintéticos, calibrados con el caso 2025 y validados con 2026 (ver Documentos → Validación y límites).
-- La recomendación del tablero depende del estado actual del simulador; con la fuente «1.000 semanas» es la evidencia estadística general.
+- La recomendación del tablero depende del estado actual de la demo; con la fuente «1.000 semanas» es la evidencia estadística general.

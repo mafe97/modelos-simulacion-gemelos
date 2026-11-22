@@ -4,7 +4,7 @@ import { SimProvider } from "@/lib/store";
 import { TipProvider } from "@/components/tip";
 import { Shell } from "@/components/shell";
 
-export const metadata: Metadata = { title: "Plataforma Gemelo de OT", description: "Gemelo digital de la programación de cuadrillas: simulador, comparación estadística, tablero de decisión y guía." };
+export const metadata: Metadata = { title: "Cuadriga · Gemelo digital de cuadrillas", description: "Gemelo digital de la programación de cuadrillas: demo, comparación estadística, tablero de decisión y guía." };
 export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover" };
 
 const themeInit = `try{var t=localStorage.getItem("gemelo-tema");if(t==="claro")document.documentElement.setAttribute("data-theme","light");if(t==="oscuro")document.documentElement.setAttribute("data-theme","dark")}catch(e){}`;

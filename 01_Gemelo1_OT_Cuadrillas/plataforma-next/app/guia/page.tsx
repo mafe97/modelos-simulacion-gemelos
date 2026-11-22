@@ -1,7 +1,7 @@
 import { q } from "@/lib/db";
 import { Glosario } from "@/components/glosario";
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Documentos · Plataforma Gemelo de OT" };
+export const metadata = { title: "Guía · Cuadriga" };
 export default async function Page() {
   const docs = await q<{ slug: string; titulo: string; html: string }>(`SELECT slug, titulo, html FROM documentos ORDER BY orden`);
   return (

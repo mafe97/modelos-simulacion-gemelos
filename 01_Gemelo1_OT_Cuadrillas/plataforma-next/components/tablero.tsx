@@ -26,11 +26,11 @@ export function Tablero({ S }: { S: any }) {
     { l: "Copia del gemelo", v: ant == null ? "sin copia" : ant === 0 ? "vigente" : ant + (ant === 1 ? " día" : " días"), s: ant == null ? "sincronice para experimentar" : "antigüedad", c: ant == null ? "warn" : ant === 0 ? "good" : ant <= 1 ? "warn" : "bad" },
   ];
   const AL: [string, string, string][] = [];
-  if (!have) AL.push(["info", "Sin datos de operación", "Vaya al Simulador y avance al menos un día. Mientras tanto, la recomendación de abajo usa la evidencia de 1.000 semanas simuladas."]);
+  if (!have) AL.push(["info", "Sin datos de operación", "Vaya a la Demo y avance al menos un día. Mientras tanto, la recomendación de abajo usa la evidencia de 1.000 semanas simuladas."]);
   else {
     if (inc > mt.meta) AL.push([inc > mt.meta * 1.5 ? "bad" : "warn", "Incumplimiento sobre la meta", `La operación va en ${pct(inc)} contra una meta de ${pct(mt.meta, 0)}. ${R.rule !== "OPTIMIZADA" ? "La regla propuesta suele bajarlo; pruebe sincronizar y comparar." : "Con la regla propuesta ya activa, el siguiente paso son más cuadrillas o jornada."}`]);
     if (crece) AL.push(["bad", "La cola crece", "Las OT abiertas suben cuatro días seguidos: la capacidad no alcanza para las llegadas. Revise jornada (850 min es la efectiva observada) o cuadrillas adicionales."]);
-    if (ant == null) AL.push(["warn", "No hay copia del gemelo", "Pulse «Sincronizar gemelo» en el Simulador antes de comparar alternativas."]);
+    if (ant == null) AL.push(["warn", "No hay copia del gemelo", "Pulse «Sincronizar gemelo» en la Demo antes de comparar alternativas."]);
     else if (ant > 0) AL.push(["warn", "Copia desactualizada", `La copia tiene ${ant} día${ant > 1 ? "s" : ""}. Sincronice antes de decidir; el experimento solo vale sobre un estado vigente.`]);
     if (cpo != null && cpo > mt.tope) AL.push(["warn", "Costo por OT sobre el tope", `${money(cpo)} contra ${money(mt.tope)}. Las horas extra de la jornada efectiva encarecen cada OT.`]);
     const rw = SUBC.map((nm, i) => { let c = 0; for (let k = 0; k < cr.n; k++) if (cr.sub[k] === i) c++; const o = R.ots.filter(x => !x.done && x.rel < R.dia && P.sub[x.i] === i).length; return { nm, r: c ? o / c : 0 } }), md = mean(rw.map(x => x.r)), w = rw.reduce((a, b) => (a.r >= b.r ? a : b));
@@ -55,7 +55,7 @@ export function Tablero({ S }: { S: any }) {
   const dif = out[0][1] && out[1][1] ? out[0][1].costo_semana_M - out[1][1].costo_semana_M : null;
 
   /* informe */
-  const L = [`INFORME DE DECISIÓN · Gemelo de OT · día ${R.dia}`, ``, `Metas: incumplimiento ≤ ${pct(mt.meta, 0)}; costo por OT ≤ ${money(mt.tope)}; pesos cumplimiento/costo/traslado ${mt.wc}/${mt.wk}/${mt.wt} %.`,
+  const L = [`INFORME DE DECISIÓN · Cuadriga · día ${R.dia}`, ``, `Metas: incumplimiento ≤ ${pct(mt.meta, 0)}; costo por OT ≤ ${money(mt.tope)}; pesos cumplimiento/costo/traslado ${mt.wc}/${mt.wk}/${mt.wt} %.`,
     `Evidencia: ${src === "est" ? "1.000 semanas simuladas (semillas 200000–200999)" : G.reglas ? `experimento en vivo del día ${G.reglas.dia0} (${G.reglas.REPS} futuros × ${G.reglas.H} días)` : "sin experimento en vivo"}.`, ``];
   if (best) L.push(`Recomendación: ${RN[best.rule] || best.label}${feas ? "" : " (no cumple todas las metas; es la más cercana)"}.`, `  Incumplimiento medio ${pct(best.inc)}; P(cumplir meta) ${fmt(best.pm * 100, 0)} %; costo/OT ${money(best.cpo)}.`, `  Frente a FIFO: ${pp(dI, 1)} de incumplimiento.`, ``);
   L.push(`Operación actual: regla ${RN[R.rule]}, ${s.crews().n} cuadrillas, ${R.dia} días simulados.`, `  OT abiertas ${fmt(st.ab)}, vencidas ${fmt(st.ven)}, terminadas tarde ${fmt(R.tarde)}, deuda ANS ${fmt(debt)}.`, `  Copia del gemelo: ${G.dia === null ? "sin sincronizar" : R.dia === G.dia ? "vigente" : "desactualizada " + (R.dia - G.dia) + " día(s)"}.`);
@@ -93,10 +93,10 @@ export function Tablero({ S }: { S: any }) {
       </Panel>
 
       <Panel id="t3" title="3. Recomendación">
-        {!rows ? <Callout kind="warn" title="Sin experimento en vivo"><p>Sincronice el gemelo y pulse «Comparar 7 reglas» en el Simulador. Mientras tanto puede usar la evidencia de 1.000 semanas.</p></Callout> : <>
+        {!rows ? <Callout kind="warn" title="Sin experimento en vivo"><p>Sincronice el gemelo y pulse «Comparar 7 reglas» en la Demo. Mientras tanto puede usar la evidencia de 1.000 semanas.</p></Callout> : <>
           <Callout kind={feas ? "good" : "warn"} title={feas ? `Recomendación: aplicar «${nom}»` : `Ninguna regla cumple las dos metas; la más cercana es «${nom}»`}>
             <p>Incumplimiento medio {pct(best.inc)}{live ? " en la ventana" : ` (meta ${pct(mt.meta, 0)}), probabilidad de cumplir la meta ${fmt(best.pm * 100, 0)} %`}, costo por OT {money(best.cpo)}{best.rule !== "FIFO" ? `. Frente a FIFO: ${pp(dI, 1)} de incumplimiento y ${best.cpo - fifo.cpo >= 0 ? "+" : "−"}$${fmt(Math.abs(best.cpo - fifo.cpo) / 1000, 1)} mil por OT.` : ". Es la línea base."}{feas ? "" : " Para alcanzar la meta hacen falta más cuadrillas o jornada: vea la sección 4."}</p>
-            <div className="mt-2 flex flex-wrap items-center gap-3"><button className="btn btn-primary" onClick={aplicar}>Aplicar «{nom}» en el Simulador</button><span className="text-xs text-muted">Cambia la regla de la operación actual.</span></div></Callout>
+            <div className="mt-2 flex flex-wrap items-center gap-3"><button className="btn btn-primary" onClick={aplicar}>Aplicar «{nom}» en la Demo</button><span className="text-xs text-muted">Cambia la regla de la operación actual.</span></div></Callout>
           <Wrap><table className="tbl"><thead><tr><th className="t">Regla</th><th>P(cumplir meta)</th><th>Incumpl. medio</th><th>Costo/OT</th><th>Traslado {live ? "min/vent." : "min/sem"}</th>{live && <th>Gana en</th>}<th>Puntaje</th><th className="t">Estado</th></tr></thead>
             <tbody>{rows.slice().sort((a, b) => (Number(b.ok) - Number(a.ok)) || a.score - b.score).map(r => <tr key={r.key} className={r === best ? "best" : ""}><td className="t">{r.label}{r === best && <span className="pill info ml-1">recomendada</span>}</td><td>{live ? "—" : fmt(r.pm * 100, 0) + " %"}</td><td>{pct(r.inc)}</td><td>{money(r.cpo)}</td><td>{fmt(r.desp, 0)}</td>{live && <td>{r.extra}</td>}<td>{fmt(r.score, 2)}</td>
               <td className="t"><span className={`pill ${r.ok ? "good" : r.okI || r.okC ? "warn" : "bad"}`}>{r.ok ? "cumple" : !r.okI && !r.okC ? "no cumple ambas" : !r.okI ? "no cumple meta" : "excede costo"}</span></td></tr>)}</tbody></table></Wrap>

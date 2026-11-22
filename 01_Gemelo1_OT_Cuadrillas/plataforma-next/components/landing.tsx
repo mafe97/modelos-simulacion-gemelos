@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { fmt, pct } from "@/lib/fmt";
+import { ContactoForm } from "@/components/contacto";
+import { Logo } from "@/components/logo";
 
 type C = Awaited<ReturnType<typeof import("@/lib/landing").cifrasPortada>>;
 
@@ -11,10 +13,11 @@ const PASOS = [
 ] as const;
 
 const SECCIONES = [
-  ["/simulador", "Simulador", "Avance la operación día a día, sincronice el gemelo y vea el despacho de las 40 cuadrillas.", "▶"],
+  ["/demo", "Demo", "Avance la operación día a día, sincronice el gemelo y vea el despacho de las 40 cuadrillas.", "▶"],
   ["/comparacion", "Comparación", "Siete reglas sobre 1.000 semanas pareadas, con percentiles, histogramas e IC 95 %.", "▦"],
   ["/tablero", "Tablero de decisión", "Una recomendación clara con su evidencia: qué regla usar y qué riesgo se asume.", "◎"],
-  ["/documentos", "Documentos", "Guía, validación con datos 2026 y glosario.", "❡"],
+  ["/guia", "Guía", "Guía, validación con datos 2026 y glosario.", "❡"],
+  ["#contacto", "Contáctenos", "Cuéntenos su caso y agende una conversación sobre su operación.", "✉"],
 ] as const;
 
 function Visual() {
@@ -66,7 +69,7 @@ export function Landing({ c }: { c: C }) {
               Una réplica virtual de su operación que prueba reglas de programación sobre miles de futuros posibles y le dice cuál reduce más los incumplimientos ANS de sus órdenes de trabajo.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
-              <Link href="/simulador" className="btn btn-primary !px-6 !py-3 !text-[1.0625rem] shadow-lg shadow-accent/25">Abrir el simulador →</Link>
+              <Link href="/demo" className="btn btn-primary !px-6 !py-3 !text-[1.0625rem] shadow-lg shadow-accent/25">Abrir demo →</Link>
               <Link href="/comparacion" className="btn !px-6 !py-3 !text-[1.0625rem]">Ver la evidencia</Link>
             </div>
             <dl className="mt-10 grid max-w-lg grid-cols-3 gap-4">
@@ -151,12 +154,30 @@ export function Landing({ c }: { c: C }) {
         <div className="rounded-3xl bg-gradient-to-br from-accent to-accent-2 px-8 py-14 text-center text-on-accent">
           <h2 className="font-head text-3xl font-extrabold sm:text-4xl">Pruebe el gemelo con su propia semilla</h2>
           <p className="mx-auto mt-3 max-w-xl opacity-90">Avance la operación, sincronice y compare reglas en menos de un minuto.</p>
-          <Link href="/simulador" className="mt-7 inline-block rounded-lg bg-panel px-7 py-3 font-semibold text-ink shadow-lg transition hover:scale-105">Empezar ahora</Link>
+          <Link href="/demo" className="mt-7 inline-block rounded-lg bg-panel px-7 py-3 font-semibold text-ink shadow-lg transition hover:scale-105">Abrir demo</Link>
+        </div>
+      </section>
+
+      {/* CONTACTO */}
+      <section id="contacto" className="scroll-mt-20 border-t border-rule bg-band py-20">
+        <div className="gut mx-auto grid max-w-[1180px] items-start gap-12 lg:grid-cols-[1fr_1.1fr]">
+          <div>
+            <p className="font-mono text-xs uppercase tracking-widest text-accent">Contáctenos</p>
+            <h2 className="mt-2 font-head text-3xl font-extrabold text-ink sm:text-4xl">Llevemos Cuadriga a su operación</h2>
+            <p className="mt-4 text-ink2">Si programa cuadrillas para órdenes de trabajo con plazos ANS, podemos calibrar el gemelo con sus datos y mostrarle qué regla de despacho le conviene. Escríbanos y le respondemos.</p>
+            <ul className="mt-6 space-y-2 text-sm text-ink2">
+              <li>• Calibración con sus órdenes de trabajo y cuadrillas</li>
+              <li>• Demo guiada con su propio escenario</li>
+              <li>• Informe de decisión con la evidencia</li>
+            </ul>
+          </div>
+          <ContactoForm />
         </div>
       </section>
 
       <footer className="border-t border-rule py-8 text-center text-xs text-muted">
-        Modelos y Simulación · I.U. Pascual Bravo · Datos sintéticos calibrados con el caso 2025 y validados con 2026
+        <div className="mb-3 flex justify-center"><Logo size={24} /></div>
+        Cuadriga · Modelos y Simulación · I.U. Pascual Bravo · Datos sintéticos calibrados con el caso 2025 y validados con 2026
       </footer>
     </div>
   );

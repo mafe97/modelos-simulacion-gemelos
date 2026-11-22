@@ -67,7 +67,7 @@ export function Comparacion({ S }: { S: any }) {
       </Panel>
 
       <Panel id="c6" title="6. Laboratorio estadístico en vivo" tag="se calcula en su navegador">
-        <Note>Repite el experimento de semanas aquí mismo: desde el inventario inicial, cinco días de llegadas y las mismas semillas para las dos reglas. Usa los controles actuales de jornada, disponibilidad, llegadas y cuadrillas del simulador, no la copia del gemelo.</Note>
+        <Note>Repite el experimento de semanas aquí mismo: desde el inventario inicial, cinco días de llegadas y las mismas semillas para las dos reglas. Usa los controles actuales de jornada, disponibilidad, llegadas y cuadrillas de la demo, no la copia del gemelo.</Note>
         <Controls><Select label="Regla A" value={lA} onChange={setLA}>{rOpts}</Select><Select label="Regla B" value={lB} onChange={setLB}>{rOpts}</Select>
           <Select label="Semanas" value={lN} onChange={v => setLN(+v)}>{[20, 40, 80].map(n => <option key={n}>{n}</option>)}</Select><button className="btn btn-primary" disabled={run} onClick={ejecutar}>Ejecutar comparación</button></Controls>
         <Prog p={prog} />
@@ -83,9 +83,9 @@ export function Comparacion({ S }: { S: any }) {
       </Panel>
 
       <Panel id="c7" title="7. Gemelo contra realidad" tag="validación de lo que usted opera">
-        <Note>Al aplicar una decisión, el gemelo registra cuánta deuda ANS esperaba en el horizonte. Cuando la realidad llega a ese día se compara lo observado con lo predicho. Cada fila nueva sale de su propio uso del simulador.</Note>
+        <Note>Al aplicar una decisión, el gemelo registra cuánta deuda ANS esperaba en el horizonte. Cuando la realidad llega a ese día se compara lo observado con lo predicho. Cada fila nueva sale de su propio uso de la demo.</Note>
         <div className="grid min-w-0 gap-4 md:grid-cols-2">
-          <Wrap><table className="tbl">{!VAL.length ? <tbody><tr><td className="t whitespace-normal text-muted">Aún no hay decisiones evaluadas. En el Simulador: avance unos días, sincronice, compare, aplique una alternativa y avance el horizonte elegido.</td></tr></tbody> : <>
+          <Wrap><table className="tbl">{!VAL.length ? <tbody><tr><td className="t whitespace-normal text-muted">Aún no hay decisiones evaluadas. En la Demo: avance unos días, sincronice, compare, aplique una alternativa y avance el horizonte elegido.</td></tr></tbody> : <>
             <thead><tr><th>#</th><th>Día</th><th className="t">Decisión</th><th>Predicho</th><th>P10–P90</th><th>Observado</th><th>Error</th><th className="t">Banda</th></tr></thead>
             <tbody>{VAL.map(v => <tr key={v.n}><td>{v.n}</td><td>d{v.dia0}+{v.H}</td><td className="t">{v.label}</td><td>{fmt(v.pred, 1)}</td><td>{fmt(v.lo, 0)}–{fmt(v.hi, 0)}</td><td>{fmt(v.obs, 0)}</td><td>{v.err > 0 ? "+" : ""}{fmt(v.err, 1)}</td><td className="t"><span className={`pill ${v.dentro ? "good" : "bad"}`}>{v.dentro ? "dentro" : "fuera"}</span></td></tr>)}
               <tr><td colSpan={8} className="t whitespace-normal">Error absoluto medio {fmt(mae, 1)} · cobertura de la banda P10–P90: {fmt(cob * 100, 0)} % (se espera ≈ 80 % con muchas decisiones)</td></tr></tbody></>}</table></Wrap>

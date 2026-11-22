@@ -1,3 +1,3 @@
 import { Simulador } from "@/components/simulador";
-export const metadata = { title: "Simulador · Plataforma Gemelo de OT" };
+export const metadata = { title: "Demo · Cuadriga" };
 export default function Page() { return <Simulador /> }

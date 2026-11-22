@@ -1,4 +1,4 @@
--- Esquema de la Plataforma Gemelo de OT (PostgreSQL 16)
+-- Esquema de Cuadriga (PostgreSQL 16)
 DROP TABLE IF EXISTS semanas_mc, operacion_gemelo, ot_catalogo, cuadrillas, parametros, resultados_ref,
   documentos, glosario, bitacora, decisiones, validaciones, simulaciones CASCADE;
 
@@ -56,4 +56,10 @@ CREATE TABLE decisiones (
 );
 CREATE TABLE bitacora (
   id serial PRIMARY KEY, creada timestamptz DEFAULT now(), tipo text NOT NULL DEFAULT 'nota', texto text NOT NULL
+);
+
+-- Mensajes de la sección «Contáctenos». No se borra al recargar los datos (ver DROP arriba).
+CREATE TABLE IF NOT EXISTS contactos (
+  id serial PRIMARY KEY, creada timestamptz DEFAULT now(),
+  nombre text NOT NULL, correo text NOT NULL, organizacion text, mensaje text NOT NULL
 );
