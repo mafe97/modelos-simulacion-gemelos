@@ -14,7 +14,7 @@ const SECCIONES = [
   ["/simulador", "Simulador", "Avance la operación día a día, sincronice el gemelo y vea el despacho de las 40 cuadrillas.", "▶"],
   ["/comparacion", "Comparación", "Siete reglas sobre 1.000 semanas pareadas, con percentiles, histogramas e IC 95 %.", "▦"],
   ["/tablero", "Tablero de decisión", "Una recomendación clara con su evidencia: qué regla usar y qué riesgo se asume.", "◎"],
-  ["/documentos", "Documentos", "Guía, guion de sustentación, validación con datos 2026 y glosario.", "❡"],
+  ["/documentos", "Documentos", "Guía, validación con datos 2026 y glosario.", "❡"],
 ] as const;
 
 function Visual() {
