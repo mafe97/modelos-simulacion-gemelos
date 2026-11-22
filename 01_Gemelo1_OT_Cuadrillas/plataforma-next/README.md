@@ -2,7 +2,7 @@
 
 Gemelo digital de la programación de cuadrillas para órdenes de trabajo (Taller Final · Modelos y Simulación).
 Cinco secciones, en español y con tema claro/oscuro: **Simulador**, **Comparación** (estadística y gráficos),
-**Tablero de decisión**, **Documentos** (guía, guion de sustentación y glosario) e **Historial** (lo guardado en la base).
+**Tablero de decisión**, **Documentos** (guía y glosario) e **Historial** (lo guardado en la base).
 
 ## Arquitectura
 
