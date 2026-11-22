@@ -4,6 +4,7 @@ import { useSim, type Cyc } from "@/lib/store";
 import { RULES, RN, RS, fmt, tc } from "@/lib/fmt";
 import { Panel, Note, H3, Controls, Wrap, Slider, Select, Check, Tile, Prog, Legend } from "./ui";
 import { CargaChart, Gantt, HistLine, useAnimClock } from "./charts";
+import { RutasTurnos } from "./rutas";
 
 const CYC: [Cyc, string, string][] = [
   ["obs", "1 · Observar", "La realidad avanza; el gemelo no ve los tiempos reales que vendrán."], ["sync", "2 · Sincronizar", "Copia OT abiertas, vencimientos e intentos."],
@@ -101,6 +102,8 @@ export function Simulador() {
               </table></Wrap>
             </details>
           </Panel>
+
+          <RutasTurnos />
         </div>
 
         <div className="grid min-w-0 gap-4">
