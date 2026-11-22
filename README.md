@@ -1,18 +1,48 @@
 # Taller Final · Gemelos digitales (Modelos y Simulación)
 
-- `TallerFinal_Gemelo_Cuadrillas_Caos.ipynb`: Gemelo 1 (programación de cuadrillas) y teoría del caos. Necesita los CSV del taller en `data/`.
-- `TallerFinal_Gemelo2_Clima_Aire.ipynb`: Gemelo 2 (calidad del aire y clima, SIATA 2017). Necesita la carpeta `Dataset/` del repositorio `eda_analysis_dataset_kaggle`.
-- `TallerFinal_Gemelos_Digitales.docx`: informe con metodología, resultados y bibliografía.
-- `gemelo_cuadrillas_offline.html`: gemelo interactivo, abre sin conexión.
-- `gemelo_clima.html`: gemelo del aire con **mapa de calor por zonas** (croquis, IDW), pronóstico, alertas y optimizador OR-Tools; abre sin conexión (solo las tipografías necesitan red).
-- `BITACORA_KANBAN.md`: bitácora de entregables.
-- Código: `calib.py`, `fuzzy_ot.py`, `twin_core.py`, `load_aire.py`, `clima_core.py`; los notebooks se regeneran con `build_nb3.py` y `build_nb_clima.py`.
+Institución Universitaria Pascual Bravo · Docente: Miguel A. Becerra, PhD · **Entrega: 25 de noviembre de 2026**
 
-## Novedades: GeoPandas y Google OR-Tools
-- Mapa de calor por zonas (cuaderno del clima, sección B7): `prepara_mapa.py`, `mapa_estatico.py`. QGIS es una aplicación de escritorio; se usó la misma pila (GDAL/GEOS/PROJ) con GeoPandas, Shapely y PyProj. El río es un croquis esquemático.
-- OR-Tools en el Gemelo 1 (sección A8): `ortools_opt.py` (regla `ORTOOLS` en `twin_core.py`), resultados de 120 semanas en `ortools_semanas.csv`.
-- OR-Tools en el Gemelo 2 (sección B8): `ortools_clima.py`, resultados en `ortools_clima.json`.
-- Dependencias: `pip install ortools geopandas shapely pyproj openpyxl xlrd`. El mapa descarga una vez los límites municipales (`mpio.geojson`, DANE 2018).
+## Qué es el entregable
 
-## Plataforma Next.js + PostgreSQL
-Carpeta `gemelo-ot-next/` (instrucciones en su README: `docker compose up -d`, `npm install`, `npm run db:seed`, `npm run dev`). La versión sin servidor está en `plataforma-html/`.
+El Taller Final pide construir **gemelos digitales** (sistema identificado + datos actualizados + modelo validado para una decisión) y sustentarlos. El entregable está formado por:
+
+1. **Gemelo 1: programación de cuadrillas de OT** (continuación de los Talleres 1 y 2), con línea base FIFO y aleatoria.
+2. **Gemelo 2: tema libre, clima y calidad del aire** (Valle de Aburrá, SIATA 2017).
+3. **Teoría del caos** (punto opcional).
+4. **Informe**, **notebooks ejecutados**, **bitácora Kanban** y **presentación** para la sustentación.
+5. Complementos pedidos por el docente: mapa de calor por zonas y **Google OR-Tools** en los dos gemelos.
+
+## Dónde está cada punto
+
+| Punto del taller | Carpeta / archivo |
+|---|---|
+| Gemelo 1: sincronización, experimentos y decisión | `01_Gemelo1_OT_Cuadrillas/` · notebook, secciones A2 y A5 |
+| Línea base FIFO y aleatoria + regla optimizada (desplazamiento y cuadrillas disponibles) | notebook 01, secciones A3 y A4 · `resultados/grid_optimizada.csv`, `resultados/tabla_reglas.csv` |
+| Cómo se modeló cada variable | notebook 01, sección A1 · `resultados/tabla_variables.csv` · informe 5.1 |
+| Validación con datos no usados (2026) | notebook 01, sección A7 · `resultados/validacion_2026.csv` |
+| Optimización con Google OR-Tools (cuadrillas) | notebook 01, sección A8 · `codigo/ortools_opt.py` · `resultados/ortools_semanas.csv` |
+| Gemelo 2: validación del dataset y gemelo del aire | `02_Gemelo2_Clima_Aire/` · notebook, secciones B1 a B6 · `resultados/validacion_dataset_aire.csv` |
+| Mapa de calor por zonas (croquis, GeoPandas) | notebook 02, sección B7 · `web/gemelo_clima.html` |
+| Optimización con Google OR-Tools (contingencia) | notebook 02, sección B8 · `codigo/ortools_clima.py` · `resultados/ortools_clima.json` |
+| Teoría del caos (Lorenz, mapa logístico, efecto mariposa) | `03_Teoria_del_Caos/` (el código está en el notebook 01, parte C) |
+| Informe, bitácora y sustentación | `00_Informe_y_Gestion/` |
+| Gemelo interactivo / plataforma web | `01_.../web/`, `01_.../plataforma-next/` y `02_.../web/` |
+
+## Estructura
+
+```
+00_Informe_y_Gestion/       informe (.docx, .pdf, .md) y BITACORA_KANBAN.md
+01_Gemelo1_OT_Cuadrillas/   notebook, codigo/, data/, resultados/, figs/, web/, plataforma-next/
+02_Gemelo2_Clima_Aire/      notebook, codigo/, resultados/, figs_clima/, web/
+03_Teoria_del_Caos/         figuras y guía de lectura
+```
+
+## Cómo ejecutar
+
+- Notebooks: `pip install ortools geopandas shapely pyproj openpyxl xlrd scipy pandas matplotlib jupyter` y abrir cada notebook desde **su propia carpeta**. El del Gemelo 1 usa `data/`; el del clima necesita la carpeta `Dataset/` de SIATA (repositorio `eda_analysis_dataset_kaggle`) y descarga una vez los límites municipales del DANE.
+- Páginas `web/*.html`: doble clic, sin servidor.
+- Plataforma Next.js + PostgreSQL: ver `01_Gemelo1_OT_Cuadrillas/plataforma-next/README.md`.
+
+## Advertencias
+
+Los resultados del Gemelo 1 son simulados con datos sintéticos pedagógicos. Los del Gemelo 2 usan mediciones reales de 2017. Los costos del optimizador de contingencia son ilustrativos. El mapa usa límites municipales simplificados y un río esquemático.

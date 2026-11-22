@@ -22,14 +22,14 @@ def _una(args):
     cfg = CFG_OPT if regla == "OPTIMIZADA" else {"theta": 2, "w_desp": wd, "ayuda": True}
     r = correr_ventana(P, "ORTOOLS" if regla.startswith("ORTOOLS") else regla, seed, cfg=cfg); r.update(regla=regla, rep=seed); return r
 N_ORT = 120
-if Path("ortools_semanas.csv").exists():            # resultados guardados de una corrida anterior (misma semilla → mismo resultado)
-    ort = pd.read_csv("ortools_semanas.csv"); print("Cargado ortools_semanas.csv:", len(ort), "corridas")
+if Path("resultados/ortools_semanas.csv").exists():            # resultados guardados de una corrida anterior (misma semilla → mismo resultado)
+    ort = pd.read_csv("resultados/ortools_semanas.csv"); print("Cargado ortools_semanas.csv:", len(ort), "corridas")
 else:
     t0 = time.time()
     jobs = [(r, 200000 + i, 4.0) for i in range(N_ORT) for r in ("FIFO", "OPTIMIZADA", "ORTOOLS")]
     jobs += [("ORTOOLS_w1", 200000 + i, 1.0) for i in range(N_ORT // 2)] + [("ORTOOLS_w2", 200000 + i, 2.0) for i in range(N_ORT // 2)]
     with Pool(os.cpu_count() or 1) as pool: ort = pd.DataFrame(pool.map(_una, jobs, chunksize=2))
-    ort.to_csv("ortools_semanas.csv", index=False); print(f"{len(jobs)} corridas en {time.time()-t0:.0f} s")
+    ort.to_csv("resultados/ortools_semanas.csv", index=False); print(f"{len(jobs)} corridas en {time.time()-t0:.0f} s")
 ORDEN = ["FIFO", "OPTIMIZADA", "ORTOOLS"]
 tab_o = ort[ort.regla.isin(ORDEN)].groupby("regla").agg(incumpl=("incumpl", "mean"), completadas=("completadas", "mean"), abiertas_vencidas=("abiertas_vencidas", "mean"),
         min_desplaz=("min_desplaz", "mean"), costo_por_ot=("costo_por_ot", "mean"), utilizacion=("utilizacion", "mean")).reindex(ORDEN)
