@@ -156,7 +156,7 @@ export function Landing({ c }: { c: C }) {
       </section>
 
       <footer className="border-t border-rule py-8 text-center text-xs text-muted">
-        Taller Final · Modelos y Simulación · I.U. Pascual Bravo · Datos sintéticos calibrados con el caso 2025 y validados con 2026
+        Modelos y Simulación · I.U. Pascual Bravo · Datos sintéticos calibrados con el caso 2025 y validados con 2026
       </footer>
     </div>
   );

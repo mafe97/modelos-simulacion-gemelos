@@ -48,7 +48,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
       <header className="sticky top-0 z-50 border-b border-rule bg-panel/80 backdrop-blur">
         <div className="gut mx-auto flex max-w-[1280px] flex-wrap items-center gap-x-5 gap-y-2 py-2">
           <Link href="/" className="min-w-0">
-            <span className="block font-mono text-[10.5px] uppercase tracking-widest text-muted">Taller Final · Modelos y Simulación · I.U. Pascual Bravo</span>
+            <span className="block font-mono text-[10.5px] uppercase tracking-widest text-muted">Modelos y Simulación · I.U. Pascual Bravo</span>
             <h1 className="font-head text-xl font-bold leading-tight text-ink">Plataforma Gemelo de OT</h1>
           </Link>
           <nav aria-label="Secciones" className="order-3 flex w-full gap-1 overflow-x-auto md:order-none md:w-auto">
@@ -80,7 +80,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
           </div>
         </section>); })()}
       <main className="gut mx-auto grid max-w-[1280px] min-w-0 grid-cols-[minmax(0,1fr)] gap-5 py-8">{children}</main>
-      <footer className="border-t border-rule py-8 text-center text-xs text-muted">Taller Final · Modelos y Simulación · I.U. Pascual Bravo · <Link href="/" className="underline hover:text-ink">Volver al inicio</Link></footer>
+      <footer className="border-t border-rule py-8 text-center text-xs text-muted">Modelos y Simulación · I.U. Pascual Bravo · <Link href="/" className="underline hover:text-ink">Volver al inicio</Link></footer>
     </>
   );
 }

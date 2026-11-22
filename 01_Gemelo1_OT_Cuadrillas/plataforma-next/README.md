@@ -1,6 +1,6 @@
 # Plataforma Gemelo de OT · Next.js + Tailwind CSS + PostgreSQL
 
-Gemelo digital de la programación de cuadrillas para órdenes de trabajo (Taller Final · Modelos y Simulación).
+Gemelo digital de la programación de cuadrillas para órdenes de trabajo (Modelos y Simulación).
 Cinco secciones, en español y con tema claro/oscuro: **Simulador**, **Comparación** (estadística y gráficos),
 **Tablero de decisión**, **Documentos** (guía y glosario) e **Historial** (lo guardado en la base).
 
