@@ -1,15 +1,18 @@
 # Cuadriga · Next.js + Tailwind CSS + PostgreSQL
 
 Gemelo digital de la programación de cuadrillas para órdenes de trabajo (Modelos y Simulación).
-Cinco secciones, en español y con tema claro/oscuro: **Demo**, **Comparación** (estadística y gráficos),
-**Tablero de decisión**, **Documentos** (guía y glosario) e **Historial** (lo guardado en la base).
+Seis secciones, en español y con tema claro/oscuro: **Demo** (operación, gemelo, experimentos y **rutas entre OT y turnos**), **Comparación** (estadística y gráficos),
+**Tablero de decisión**, **Guía** (uso paso a paso, validación y glosario), **Historial** (lo guardado en la base) y **Contáctenos**.
+
+### Rutas entre OT y turnos (Demo → D)
+Para cada cuadrilla y día muestra la secuencia de OT que recorrió (hora de llegada, municipio, traslado, km, servicio, salida, estado) y su turno: sale a las 06:30, los primeros 540 min son la jornada nominal y lo posterior es hora extra. Sale del registro de visitas del motor (`lib/engine.ts`); la lógica está en `lib/rutas.ts` y la pantalla en `components/rutas.tsx`. Son las rutas que resultan del despacho, no un ruteo optimizado. Prueba: `npm test`.
 
 ## Arquitectura
 
 | Capa | Qué hace |
 |---|---|
 | **PostgreSQL 16** | `semanas_mc` (1.000 semanas × 7 reglas), `operacion_gemelo`, `ot_catalogo` (11.153 OT calibradas), `cuadrillas`, `parametros` (JSONB), `resultados_ref`, `documentos`, `glosario`; y las que escribe la app: `simulaciones`, `validaciones`, `decisiones`, `bitacora`. |
-| **Next.js 14 (App Router)** | Páginas de servidor para Comparación, Tablero y Documentos; rutas `app/api/*` para el gemelo, estadística, glosario e historial. |
+| **Next.js 14 (App Router)** | Páginas de servidor para Comparación, Tablero y Guía; rutas `app/api/*` para el gemelo, estadística, glosario e historial. |
 | **Estadística en SQL** | `lib/stats.ts`: percentiles (`percentile_cont`), histogramas (`width_bucket`), diferencias pareadas frente a FIFO con IC 95 %, d<sub>z</sub> y % de semanas mejores. |
 | **Motor del gemelo** | `lib/engine.ts` (TypeScript, corre en el navegador): llegadas, despacho diario, apoyo entre subzonas, experimentos con números aleatorios comunes y laboratorio en vivo. |
 | **Tailwind CSS** | Tokens de color por variables CSS (claro/oscuro/sistema) en `app/globals.css` y `tailwind.config.ts`. |

@@ -6,4 +6,4 @@
 - `resultados/`: tablas y JSON de resultados; `ortools_semanas.csv` es la evaluación de 120 semanas (el notebook la reutiliza si existe).
 - `figs/`: figuras del notebook.
 - `web/`: gemelo interactivo y plataforma, ambos sin conexión.
-- `plataforma-next/`: plataforma Next.js + Tailwind + PostgreSQL.
+- `plataforma-next/`: plataforma Next.js + Tailwind + PostgreSQL (Cuadriga). Incluye la sección **Rutas y turnos** del Gemelo 1: secuencia de OT por cuadrilla y turno con horas extra.

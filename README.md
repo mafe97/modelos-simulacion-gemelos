@@ -25,6 +25,7 @@ El Taller Final pide construir **gemelos digitales** (sistema identificado + dat
 | Mapa de calor por zonas (croquis, GeoPandas) | notebook 02, sección B7 · `web/gemelo_clima.html` |
 | Optimización con Google OR-Tools (contingencia) | notebook 02, sección B8 · `codigo/ortools_clima.py` · `resultados/ortools_clima.json` |
 | Teoría del caos (Lorenz, mapa logístico, efecto mariposa) | `03_Teoria_del_Caos/` (el código está en el notebook 01, parte C) |
+| Gemelo 1: rutas entre OT y turnos (secuencia de OT por cuadrilla, turno de 06:30 y horas extra) | `01_.../plataforma-next/` · Demo → D. Rutas y turnos · informe 5.8 |
 | Informe, bitácora y sustentación | `00_Informe_y_Gestion/` |
 | Gemelo interactivo / plataforma web | `01_.../web/`, `01_.../plataforma-next/` y `02_.../web/` |
 
