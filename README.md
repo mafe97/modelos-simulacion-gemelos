@@ -2,6 +2,18 @@
 
 Institución Universitaria Pascual Bravo · Docente: Miguel A. Becerra, PhD · **Entrega: 25 de noviembre de 2026**
 
+## Tablero interactivo del Gemelo 2
+
+![Tablero del gemelo de calidad del aire](02_Gemelo2_Clima_Aire/figs_clima/tablero_web.jpg)
+
+[`docs/index.html`](docs/index.html) (copia de [`02_Gemelo2_Clima_Aire/web/gemelo_clima.html`](02_Gemelo2_Clima_Aire/web/gemelo_clima.html)) es el gemelo del aire en el navegador, listo para GitHub Pages (rama `main`, carpeta `/docs`):
+
+- **Mapa de calor IDW sobre el mapa de calles** (Plotly, como el tablero de SECOP II), con mapa base gris de Esri u OpenStreetMap, por municipio o por estación, recorridos animados por hora y por mes, contingencia global y planes de OR-Tools pintados sobre el mapa.
+- **Selección enlazada:** un clic en un municipio o una estación ajusta la lectura zonal, el perfil horario, la huella mes × hora y el pronóstico de esa estación.
+- **Umbral de alerta ajustable:** p* y los costos de falsa alarma y episodio no avisado recalculan aciertos, CSI, costo, curva ROC y calendario (con p* = 0,20 da los 113 / 116 / 22 del cuaderno).
+- **Optimizador:** prueba los 4⁸ = 65.536 planes para cualquier presupuesto, coincide con CP-SAT y deja armar un plan propio para compararlo con el óptimo.
+- **Enlace compartible:** la vista (filtros, selección, umbral, presupuesto) queda en la URL.
+
 ## Qué es el entregable
 
 El Taller Final pide construir **gemelos digitales** (sistema identificado + datos actualizados + modelo validado para una decisión) y sustentarlos. El entregable está formado por:
@@ -27,7 +39,7 @@ El Taller Final pide construir **gemelos digitales** (sistema identificado + dat
 | Teoría del caos (Lorenz, mapa logístico, efecto mariposa) | `03_Teoria_del_Caos/` (el código está en el notebook 01, parte C) |
 | Gemelo 1: rutas entre OT y turnos (secuencia de OT por cuadrilla, turno de 06:30 y horas extra) | `01_.../plataforma-next/` · Demo → D. Rutas y turnos · informe 5.8 |
 | Informe, bitácora y sustentación | `00_Informe_y_Gestion/` |
-| Gemelo interactivo / plataforma web | `01_.../web/`, `01_.../plataforma-next/` y `02_.../web/` |
+| Gemelo interactivo / plataforma web | `01_.../web/`, `01_.../plataforma-next/`, `02_.../web/` y `docs/` (GitHub Pages) |
 
 ## Estructura
 
@@ -36,14 +48,16 @@ El Taller Final pide construir **gemelos digitales** (sistema identificado + dat
 01_Gemelo1_OT_Cuadrillas/   notebook, codigo/, data/, resultados/, figs/, web/, plataforma-next/
 02_Gemelo2_Clima_Aire/      notebook, codigo/, resultados/, figs_clima/, web/
 03_Teoria_del_Caos/         figuras y guía de lectura
+docs/                       sitio de GitHub Pages: tablero del Gemelo 2 (lo genera genera_web.py)
 ```
 
 ## Cómo ejecutar
 
 - Notebooks: `pip install ortools geopandas shapely pyproj openpyxl xlrd scipy pandas matplotlib jupyter` y abrir cada notebook desde **su propia carpeta**. El del Gemelo 1 usa `data/`; el del clima necesita la carpeta `Dataset/` de SIATA (repositorio `eda_analysis_dataset_kaggle`) y descarga una vez los límites municipales del DANE.
-- Páginas `web/*.html`: doble clic, sin servidor.
+- Páginas `web/*.html`: doble clic, sin servidor. El tablero del clima necesita su carpeta `vendor/` (Plotly) al lado.
+- Tablero del clima: `pip install pyproj numpy` y `python 02_Gemelo2_Clima_Aire/codigo/genera_web.py` regenera `web/gemelo_clima.html` y `docs/` desde `resultados/` (la plantilla es `codigo/plantilla_gemelo_clima.html`); `python 02_Gemelo2_Clima_Aire/codigo/test_web.py` comprueba las páginas.
 - Plataforma Next.js + PostgreSQL: ver `01_Gemelo1_OT_Cuadrillas/plataforma-next/README.md`.
 
 ## Advertencias
 
-Los resultados del Gemelo 1 son simulados con datos sintéticos pedagógicos. Los del Gemelo 2 usan mediciones reales de 2017. Los costos del optimizador de contingencia son ilustrativos. El mapa usa límites municipales simplificados y un río esquemático.
+Los resultados del Gemelo 1 son simulados con datos sintéticos pedagógicos. Los del Gemelo 2 usan mediciones reales de 2017. Los costos del optimizador de contingencia son ilustrativos. El mapa usa límites municipales simplificados; el mapa base de calles (Esri u OpenStreetMap) necesita conexión, y sin ella se ve el croquis con un río esquemático.

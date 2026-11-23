@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gemelo de calidad del aire · Valle de Aburrá</title>
+<meta name="description" content="Gemelo digital del PM2.5 en el Valle de Aburrá (SIATA 2017): mapa de calor sobre el mapa de calles, pronóstico probabilístico, alertas y optimización de la contingencia con Google OR-Tools.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@112,600;112,800&family=Public+Sans:wght@400;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<script src="vendor/plotly.min.js" charset="utf-8"></script>
+<!-- Plantilla: la genera codigo/genera_web.py, que reemplaza /*MAPA*/, /*OUT*/ y /*GEO*/ por los datos. -->
+<style>
+:root{--bg:#F4F6F5;--panel:#FFFFFF;--band:#EAEEEC;--ink:#16212A;--ink2:#46545F;--muted:#6E7B85;--rule:#DCE1E0;--grid:#E8ECEB;
+--accent:#C8641A;--accent-soft:#F7E6D6;--on-accent:#fff;--c1:#2F64B8;--good:#1F7A4D;--warn:#A86A00;--bad:#B23A2E;--land:#E6EBE7;--river:#3E7CB1;--neutral:#D5DCDA;
+--f-display:"Archivo","Arial Narrow",system-ui,sans-serif;--f-body:"Public Sans",system-ui,-apple-system,"Segoe UI",sans-serif;--f-mono:"JetBrains Mono",ui-monospace,Menlo,monospace}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10161B;--panel:#172028;--band:#141B21;--ink:#E7ECEE;--ink2:#B4C0C7;--muted:#8C9AA3;--rule:#2B3640;--grid:#222C34;--accent:#E08A45;--accent-soft:#3A2A1C;--on-accent:#10161B;--c1:#5B8FE6;--good:#4CB37E;--warn:#D9A23A;--bad:#E0695C;--land:#1D2831;--river:#5B9BD0;--neutral:#33404A;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#10161B;--panel:#172028;--band:#141B21;--ink:#E7ECEE;--ink2:#B4C0C7;--muted:#8C9AA3;--rule:#2B3640;--grid:#222C34;--accent:#E08A45;--accent-soft:#3A2A1C;--on-accent:#10161B;--c1:#5B8FE6;--good:#4CB37E;--warn:#D9A23A;--bad:#E0695C;--land:#1D2831;--river:#5B9BD0;--neutral:#33404A;color-scheme:dark}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.5;margin:0}
+.gut{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1280px;margin:0 auto}
+h1,h2,h3{font-family:var(--f-display);font-stretch:112%;margin:0;line-height:1.1;text-wrap:balance}
+h1{font-size:clamp(1.7rem,4vw,2.6rem);font-weight:800}h2{font-size:1.2rem;font-weight:800}h3{font-size:1rem;font-weight:600}
+p{margin:0;max-width:78ch}.eyebrow{font-family:var(--f-mono);font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.mono{font-family:var(--f-mono);font-variant-numeric:tabular-nums}.note{font-size:.82rem;color:var(--muted)}
+header.hero{padding-block:26px 16px;display:grid;gap:10px}.lede{color:var(--ink2);max-width:90ch}
+.topbar{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}.acciones{display:flex;gap:8px;flex-wrap:wrap}
+.toc{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:.84rem}.toc a{color:var(--ink2);text-decoration:none;border-bottom:1px solid var(--rule)}.toc a:hover{color:var(--accent);border-color:var(--accent)}
+.status{position:sticky;top:0;z-index:20;background:var(--panel);border-block:1px solid var(--rule)}
+.status .wrap{display:flex;flex-wrap:wrap;gap:6px 22px;align-items:center;padding-block:8px}
+@media (max-width:640px){.status{position:static}.status .wrap{gap:4px 14px}}
+.kv{display:flex;gap:6px;align-items:baseline;font-size:.84rem;color:var(--ink2)}.kv b{font-family:var(--f-mono);color:var(--ink)}
+.selchip{display:inline-flex;align-items:center;gap:4px;font-size:.8rem;border:1px solid var(--accent);background:var(--accent-soft);border-radius:999px;padding:1px 3px 1px 10px;color:var(--ink)}
+.selchip button{border:0;background:none;color:var(--ink);cursor:pointer;font-size:1.05rem;line-height:1;padding:0 6px;border-radius:999px}
+main{padding-block:18px 44px}
+section{scroll-margin-top:56px}
+.row2,.row2b{display:grid;gap:18px}.row2{grid-template-columns:minmax(0,1.55fr) minmax(0,1fr)}.row2b{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+@media (max-width:960px){.row2,.row2b{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--panel);border:1px solid var(--rule);border-radius:6px;padding:16px;display:grid;gap:12px;min-width:0;align-content:start}
+.ph{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.tag{font-family:var(--f-mono);font-size:.7rem;font-weight:600;color:var(--accent);border:1px solid var(--accent);border-radius:4px;padding:1px 6px;white-space:nowrap}
+.controls{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:end}.controls>*{min-width:0}
+label.f{display:grid;gap:3px;font-size:.78rem;color:var(--ink2);min-width:0}label.f output{font-family:var(--f-mono);color:var(--ink);font-weight:600}
+select{font:inherit;font-size:.86rem;padding:6px 8px;border:1px solid var(--rule);border-radius:5px;background:var(--panel);color:var(--ink);max-width:100%}
+input[type=range]{accent-color:var(--accent);width:150px;max-width:100%}input[type=range].ancho{width:min(260px,100%)}
+input[type=range]:disabled{opacity:.4}
+.btn{font:inherit;font-size:.84rem;font-weight:600;background:var(--panel);color:var(--ink);border:1px solid var(--ink);border-radius:5px;padding:6px 12px;cursor:pointer}
+.btn.sm{font-size:.76rem;padding:4px 9px}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}.btn.ghost{border-color:var(--rule)}.btn[aria-pressed=true]{background:var(--accent-soft);border-color:var(--accent)}
+.btn:focus-visible,select:focus-visible,input:focus-visible,.chip:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.seg{display:inline-flex;border:1px solid var(--rule);border-radius:5px;overflow:hidden;flex-wrap:wrap}.seg .btn{border:0;border-radius:0;border-right:1px solid var(--rule)}.seg .btn:last-child{border-right:0}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:8px}
+.tile{border:1px solid var(--rule);border-radius:5px;padding:8px 10px;display:grid;gap:1px;min-width:0}.tile span{font-size:.72rem;color:var(--ink2)}.tile b{font-family:var(--f-mono);font-size:1.12rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tile small{font-size:.72rem;color:var(--ink2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tile.bad b{color:var(--bad)}.tile.good b{color:var(--good)}.tile.warn b{color:var(--warn)}
+.mapwrap{position:relative;height:clamp(420px,64vh,620px);border:1px solid var(--rule);border-radius:5px;overflow:hidden;background:var(--land)}
+#mapa{position:absolute;inset:0}
+.mapover{position:absolute;z-index:4}
+.mapbtns{left:8px;top:8px;display:flex;gap:6px}
+.puntero{left:8px;bottom:22px;max-width:calc(100% - 16px);pointer-events:none;background:var(--panel);opacity:.94;border:1px solid var(--rule);border-radius:5px;padding:3px 8px;font-size:.78rem;color:var(--ink2)}
+.legbar{position:relative;height:10px;border-radius:3px}
+.legmark{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--ink)}
+.legrow{display:flex;justify-content:space-between;font-family:var(--f-mono);font-size:.7rem;color:var(--muted)}
+.chart{width:100%;height:270px;min-width:0}.chart.alto{height:330px}.chart.cal{height:340px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font:inherit;font-size:.78rem;border:1px solid var(--rule);border-radius:999px;padding:3px 10px;background:var(--panel);color:var(--ink);cursor:pointer;display:inline-flex;gap:6px;align-items:center}
+.chip[aria-pressed=true]{background:var(--accent-soft);border-color:var(--accent)}
+.chip i{width:9px;height:9px;border-radius:50%;display:inline-block}
+.leyenda{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:.76rem;color:var(--ink2);align-items:center}.leyenda i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:5px;vertical-align:-2px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.82rem}
+table.fija{table-layout:fixed}
+th,td{padding:5px 8px;border-bottom:1px solid var(--rule);text-align:right}th:first-child,td:first-child{text-align:left}th{font-weight:600;color:var(--ink2);font-size:.74rem}
+.trunc{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+tbody tr.clic{cursor:pointer}tbody tr.clic:hover td{background:var(--band)}tbody tr.sel td{background:var(--accent-soft)}
+tfoot td{font-weight:600;border-top:1px solid var(--ink2);border-bottom:0}
+td select{font-size:.78rem;padding:2px 4px;width:100%}
+.lvl{display:inline-block;min-width:44px;text-align:center;border-radius:4px;padding:1px 6px;font-family:var(--f-mono);font-size:.76rem;border:1px solid var(--rule)}
+.lvl.l1{background:#cfe4f7;color:#0e2f55}.lvl.l2{background:#8fc0ea;color:#0e2f55}.lvl.l3{background:#3d85cf;color:#fff}
+details summary{cursor:pointer;font-weight:600}
+.aviso{background:var(--accent-soft);border:1px solid var(--accent);border-radius:6px;padding:10px 14px;margin:16px}
+footer{padding-block:0 40px}footer p{margin-bottom:6px}
+</style>
+</head>
+<body>
+<div class="gut" style="background:var(--panel)"><div class="wrap"><header class="hero">
+<div class="topbar"><span class="eyebrow">Gemelo digital · Modelos y simulación · I.U. Pascual Bravo</span>
+<div class="acciones"><button class="btn ghost sm" id="compartir" type="button">Copiar enlace de esta vista</button><button class="btn ghost sm" id="tema" type="button">Tema claro / oscuro</button></div></div>
+<h1>Gemelo de calidad del aire del Valle de Aburrá</h1>
+<p class="lede">PM2.5 horario de la red SIATA (2017) interpolado por IDW sobre el mapa de calles del valle, pronóstico probabilístico por estación, alertas con umbral ajustable y un optimizador <b>Google OR-Tools (CP-SAT)</b> que decide dónde aplicar la contingencia vehicular. Haz clic en un municipio o en una estación y todas las vistas se ajustan a esa selección; el enlace de la página guarda la vista para compartirla.</p>
+<nav class="toc" aria-label="Secciones"><a href="#s-mapa">Mapa</a><a href="#s-perfil">Perfiles</a><a href="#s-pron">Pronóstico y umbral</a><a href="#s-cal">Calendario</a><a href="#s-opt">Optimizador</a><a href="#s-err">Errores del modelo</a></nav>
+</header></div></div>
+<div class="status gut"><div class="wrap">
+<span class="kv">Vista <b id="k-vista"></b></span>
+<span class="kv" id="k-sel-w">Selección <span class="selchip" id="selchip" hidden><span id="seltxt"></span><button id="quita-sel" type="button" aria-label="Quitar la selección" title="Quitar la selección">×</button></span><b id="k-sel-no">todo el valle</b></span>
+<span class="kv">Límite 24 h <b>37 µg/m³</b></span><span class="kv">Umbral p* <b id="k-p"></b></span><span class="kv">Horizonte predecible <b id="k-h"></b></span><span class="kv">Estaciones <b id="k-est"></b></span>
+</div></div>
+<main class="gut"><div class="wrap" style="display:grid;gap:18px">
+
+<section class="row2" id="s-mapa">
+<div class="panel" id="p-mapa">
+<div class="ph"><h2>Mapa de calor por zonas</h2><span class="tag">IDW · mapa de calles</span></div>
+<div class="controls">
+<div class="seg" role="group" aria-label="Variable"><button class="btn" data-v="pm" type="button">PM2.5 típico</button><button class="btn" data-v="ex" type="button">% días &gt; 37</button></div>
+<div class="seg" role="group" aria-label="Representación"><button class="btn" data-r="idw" type="button">Continuo (IDW)</button><button class="btn" data-r="zon" type="button">Por municipio</button><button class="btn" data-r="est" type="button">Estaciones</button></div>
+<label class="f">Mapa base<select id="base"><option value="auto">Gris claro u oscuro (Esri)</option><option value="osm">Calles (OpenStreetMap)</option><option value="none">Sin mapa base (sin conexión)</option></select></label>
+<label class="f">Opacidad <output id="o-op"></output><input type="range" id="op" min="0.2" max="1" step="0.05"></label>
+</div>
+<div class="controls">
+<label class="f">Mes<select id="mes"></select></label>
+<button class="btn" id="play-anio" type="button">▶ Recorrer el año</button>
+<label class="f">Tipo de día<select id="tipo"></select></label>
+<label class="f" id="l-hora">Hora <output id="o-hora"></output><input type="range" id="hora" min="0" max="23" step="1"></label>
+<button class="btn" id="play-dia" type="button">▶ Recorrer el día</button>
+</div>
+<div class="controls" id="c-cont">
+<label class="f">Contingencia global <output id="o-red"></output><input type="range" id="red" min="0" max="30" step="10"></label>
+<label class="f">Plan en el mapa<select id="plan"><option value="no">Ninguno</option><option value="opt">Óptimo OR-Tools</option><option value="mio">Tu plan</option></select></label>
+<span class="note" id="n-red" style="max-width:46ch"></span>
+</div>
+<p class="note" id="n-base" hidden>Si el mapa de OpenStreetMap sale vacío o con el aviso «Access blocked», es porque sus servidores pueden rechazar páginas abiertas como archivo local (sin encabezado <i>Referer</i>). En GitHub Pages o con un servidor local (<code>python -m http.server</code>) carga bien; si no, usa el mapa gris.</p>
+<div class="mapwrap"><div id="mapa" role="img" aria-label="Mapa de calor del PM2.5 en el Valle de Aburrá"></div>
+<div class="mapover mapbtns"><button class="btn ghost sm" id="encuadre" type="button">Encuadrar el valle</button></div>
+<div class="mapover puntero" id="puntero">Pasa el puntero sobre el valle para leer el valor interpolado.</div></div>
+<div><div class="legbar" id="legbar"><span class="legmark" id="lg-lim" title="37 µg/m³: límite de 24 h"></span></div><div class="legrow"><span id="lg0"></span><span id="lg1"></span><span id="lg2"></span></div></div>
+<p class="note">Municipios: MGN-DANE 2018 recortado y simplificado (≈60 m), reproyectado de EPSG:3116 a longitud/latitud. Valores = climatología horaria por estación (laboral, sábado, domingo o festivo) interpolada con IDW de potencia 2 en una malla de 0,3 km. Mapa base: Esri World Light/Dark Gray Canvas (Esri, HERE, Garmin, © colaboradores de OpenStreetMap) o © colaboradores de OpenStreetMap; sin conexión se ve el croquis sin calles.</p>
+</div>
+<div class="panel" id="p-lect"><div class="ph"><h2>Lectura de la vista</h2><span class="tag" id="lect-tag"></span></div>
+<div class="tiles" style="grid-template-columns:repeat(auto-fit,minmax(96px,1fr))"><div class="tile"><span>Promedio municipal</span><b id="t-prom">–</b></div><div class="tile bad"><span>Más alto</span><b id="t-max">–</b><small id="t-max-n"></small></div><div class="tile good"><span>Más bajo</span><b id="t-min">–</b><small id="t-min-n"></small></div><div class="tile warn" id="t-sel-w"><span>Selección</span><b id="t-sel">–</b><small id="t-sel-n">clic en el mapa o la tabla</small></div></div>
+<div class="scroll"><table class="fija" id="tab-zon" style="min-width:320px"><colgroup><col><col style="width:78px"><col style="width:78px"><col style="width:66px"></colgroup>
+<thead><tr><th>Municipio</th><th>Promedio</th><th>Máx. celda</th><th>km²</th></tr></thead><tbody></tbody></table></div>
+<p class="note">Promedio zonal = media de la malla IDW dentro de cada municipio (la «estadística zonal» de QGIS). Clic en una fila para seleccionar el municipio y centrar el mapa.</p>
+<details><summary>Cómo se construyó (QGIS → Python)</summary><p class="note" style="margin-top:6px">QGIS es una aplicación de escritorio; en Python se usa el mismo stack geoespacial (GDAL, GEOS y PROJ) a través de GeoPandas, Shapely y PyProj: reproyección, unión espacial estación → municipio, recorte, simplificación y estadística zonal. El código está en el cuaderno, sección B7, y la versión web la genera <code>codigo/genera_web.py</code>.</p></details>
+</div>
+</section>
+
+<section class="row2b" id="s-perfil">
+<div class="panel"><div class="ph"><h2 id="perfil-tit">Perfil horario</h2><span class="tag" id="perfil-tag"></span></div>
+<div class="chart" id="perfil"></div>
+<p class="note" id="perfil-nota"></p></div>
+<div class="panel"><div class="ph"><h2 id="huella-tit">Mes × hora</h2><span class="tag" id="huella-tag"></span></div>
+<div class="chart alto" id="huella"></div>
+<p class="note" id="huella-nota"></p></div>
+</section>
+
+<section class="row2" id="s-pron">
+<div class="panel"><div class="ph"><h2>Gemelo: pronóstico probabilístico</h2><span class="tag">ensamble de 300</span></div>
+<div class="controls"><label class="f">Estación<select id="f-est"></select></label>
+<div class="seg" role="group" aria-label="Modo del pronóstico"><button class="btn" data-fm="con" type="button">Sincronizado (6 h antes)</button><button class="btn" data-fm="sin" type="button">Sin sincronizar (30 h)</button><button class="btn" data-fm="cmp" type="button">Comparar</button></div></div>
+<div class="chips" id="f-dias" role="group" aria-label="Día pronosticado"></div>
+<div class="chart alto" id="fan"></div>
+<div class="tiles"><div class="tile"><span>P(media 24 h &gt; 37)</span><b id="f-p">–</b></div><div class="tile"><span>Mediana pronosticada</span><b id="f-m">–</b><small>promedio del día evaluado</small></div><div class="tile" id="f-d-w"><span id="f-d-l">Decisión</span><b id="f-d">–</b></div><div class="tile" id="f-r-w"><span>Lo que pasó</span><b id="f-r">–</b><small id="f-o"></small></div></div>
+<p class="note">Banda clara 5–95 %, oscura 25–75 %, línea = mediana, puntos = observado; la zona sombreada es el día que se evalúa. Sincronizar con los datos de 6 p. m. ancla el estado del gemelo y estrecha la banda. Hay seis días guardados por estación; en el calendario se marcan con un rombo.</p></div>
+<div class="panel" id="p-umbral"><div class="ph"><h2>Umbral de alerta y costo</h2><span class="tag">sep–dic 2017</span></div>
+<div class="controls"><label class="f">Umbral p* <output id="o-ps"></output><input type="range" class="ancho" id="ps" min="0.01" max="0.99" step="0.01"></label>
+<label class="f">Costo de un episodio no avisado <output id="o-wm"></output><input type="range" id="wm" min="1" max="10" step="1"></label>
+<label class="f">Costo de una falsa alarma <output id="o-wf"></output><input type="range" id="wf" min="1" max="5" step="1"></label>
+<button class="btn ghost sm" id="ps-cuaderno" type="button">Volver a p* = 0,20</button></div>
+<div class="tiles"><div class="tile good"><span>Aciertos</span><b id="a-h">–</b></div><div class="tile warn"><span>Falsas alarmas</span><b id="a-fa">–</b></div><div class="tile bad"><span>No avisadas</span><b id="a-m">–</b></div><div class="tile"><span>CSI</span><b id="a-csi">–</b></div><div class="tile"><span>Costo</span><b id="a-c">–</b><small id="a-c-n"></small></div></div>
+<div class="chart" id="costo"></div>
+<p class="note">Cada estación-día de prueba (8 estaciones, 932 días) se alerta si p ≥ p*. p* = 0,20 se eligió con enero–agosto minimizando el costo (falsa alarma = 1, no avisada = 5); el mínimo marcado en la curva se calcula con estas mismas fechas de prueba, así que es optimista. Clic en la curva para mover el umbral.</p></div>
+</section>
+
+<section class="panel" id="s-cal"><div class="ph"><h2>Calendario de alertas por estación</h2>
+<div class="seg" role="group" aria-label="Color del calendario"><button class="btn sm" data-cal="p" type="button">Probabilidad</button><button class="btn sm" data-cal="r" type="button">Resultado con p*</button></div></div>
+<div class="chart cal" id="cal"></div>
+<div class="leyenda" id="ley-cal"></div>
+<p class="note">Cada celda es un día de septiembre a diciembre de 2017. Clic en un día con rombo para abrir su abanico de pronóstico; clic en cualquier otro día para seleccionar la estación.</p></section>
+
+<section class="row2" id="s-reglas">
+<div class="panel"><div class="ph"><h2>Comparación de reglas de alerta</h2><span class="tag" id="reg-tag"></span></div>
+<div class="scroll"><table class="fija" id="tab-al" style="min-width:600px"><colgroup><col><col style="width:70px"><col style="width:70px"><col style="width:82px"><col style="width:56px"><col style="width:56px"><col style="width:52px"><col style="width:62px"></colgroup>
+<thead><tr><th>Regla</th><th>Aciertos</th><th>Falsas</th><th>No avisadas</th><th>POD</th><th>FAR</th><th>CSI</th><th>Costo</th></tr></thead><tbody></tbody></table></div>
+<p class="note">POD = aciertos / episodios; FAR = falsas / alertas; CSI = aciertos / (aciertos + falsas + no avisadas). El costo usa los pesos elegidos arriba; la fila resaltada es la de menor costo.</p></div>
+<div class="panel"><div class="ph"><h2>Curva ROC</h2><span class="tag" id="roc-tag"></span></div>
+<div class="chart" id="roc"></div>
+<p class="note">Cada punto es un umbral: arriba a la izquierda es mejor. El punto naranja es el umbral actual y el cuadrado, la regla de persistencia (alertar si ayer se superó 37).</p></div>
+</section>
+
+<section class="row2" id="s-opt">
+<div class="panel"><div class="ph"><h2>Optimizador de contingencia</h2><span class="tag">Google OR-Tools · CP-SAT</span></div>
+<p>Para cada estación o zona se elige un nivel de reducción del tráfico (0, 10, 20 o 30 %) que minimiza los días de excedencia esperados sin pasarse del presupuesto: una <i>mochila de elección múltiple</i>. Con 8 zonas hay 4⁸ = 65.536 planes, así que esta página prueba todos para cualquier presupuesto y los compara con lo que resolvió CP-SAT en el cuaderno.</p>
+<div class="controls"><label class="f">Presupuesto <output id="o-bud"></output><input type="range" class="ancho" id="bud" min="0" max="10" step="1"></label>
+<button class="btn primary" id="opt-mapa" type="button">Ver el óptimo en el mapa</button></div>
+<div class="tiles"><div class="tile"><span>Días esperados</span><b id="o-d">–</b></div><div class="tile good"><span>Evitados vs. sin medida</span><b id="o-e">–</b></div><div class="tile"><span>Gasto</span><b id="o-g">–</b></div><div class="tile bad"><span>Reducción uniforme 20 %</span><b id="o-u">–</b><small id="o-u-n"></small></div></div>
+<div class="scroll"><table class="fija" id="tab-opt" style="min-width:560px"><colgroup><col><col style="width:78px"><col style="width:74px"><col style="width:84px"><col style="width:60px"><col style="width:104px"></colgroup>
+<thead><tr><th>Estación</th><th>Óptimo</th><th>Días (0 %)</th><th>Días (óptimo)</th><th>Costo</th><th>Tu plan</th></tr></thead><tbody></tbody><tfoot></tfoot></table></div>
+<div class="controls"><button class="btn ghost sm" id="mio-copia" type="button">Copiar el óptimo a tu plan</button><button class="btn ghost sm" id="mio-cero" type="button">Tu plan en 0</button><button class="btn sm" id="mio-mapa" type="button">Ver tu plan en el mapa</button></div>
+<p class="note" id="mio-nota"></p></div>
+<div class="panel"><div class="ph"><h2>Frontera presupuesto–días</h2><span class="tag" id="par-tag"></span></div>
+<div class="chart alto" id="pareto"></div>
+<p class="note">Suma de días de excedencia esperados en 8 estaciones (septiembre–diciembre de 2017, 300 escenarios por día). Los costos por nivel son ilustrativos (proporcionales al tráfico de la zona), no cifras oficiales. Clic en la curva para elegir el presupuesto.</p></div>
+</section>
+
+<section class="row2b" id="s-err">
+<div class="panel"><div class="ph"><h2>Error del pronóstico por horizonte</h2><span class="tag">RMSE · µg/m³</span></div>
+<div class="chart" id="rmse"></div>
+<p class="note">Error cuadrático medio en el periodo de prueba según cuántas horas adelante se pronostica. Clic en la leyenda para ocultar o mostrar modelos.</p></div>
+<div class="panel"><div class="ph"><h2>¿Cada cuánto sincronizar?</h2><span class="tag">horizonte de predictibilidad</span></div>
+<div class="chart" id="sync"></div>
+<p class="note">Error y ancho de la banda P5–P95 según las horas que lleva el gemelo sin recibir datos. Pasado el horizonte de predictibilidad, el gemelo ya no le gana a la climatología.</p></div>
+</section>
+
+<footer><p class="note">Datos: SIATA, PM2.5 horario 2017 (8 estaciones con año completo para el pronóstico; 19 con datos, algunas parciales, para el mapa). Modelo: autorregresión en log(PM2.5) con memoria de 24 h. Todo se calcula en el navegador con Plotly; sin conexión funciona todo menos el mapa base de calles y las tipografías.</p>
+<p class="note">Página generada por <code>02_Gemelo2_Clima_Aire/codigo/genera_web.py</code> a partir de <code>resultados/</code>.</p></footer>
+</div></main>
+
+<script>
+"use strict";
+const MAPA=/*MAPA*/null, OUT=/*OUT*/null, GEO=/*GEO*/null;
+if(!window.Plotly){document.body.insertAdjacentHTML("afterbegin",'<p class="aviso">No se encontró <code>vendor/plotly.min.js</code> junto a esta página. Abre la copia completa de la carpeta <code>web/</code> (o la de <code>docs/</code>).</p>');throw new Error("Falta Plotly")}
+
+/* ---------- utilidades ---------- */
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const ok=v=>v!=null&&isFinite(v);
+const nf1=v=>ok(v)?v.toFixed(1).replace(".",","):"–", nf2=v=>ok(v)?v.toFixed(2).replace(".",","):"–";
+const nf0=v=>ok(v)?Math.round(v).toLocaleString("es-CO"):"–", pct=v=>ok(v)?Math.round(v*100)+" %":"–";
+const MESES=["Todo el año","Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"];
+const MES3=["Ene","Feb","Mar","Abr","May","Jun","Jul","Ago","Sep","Oct","Nov","Dic"];
+const TIPOS=["Laboral","Sábado","Domingo/festivo"];
+const hh=h=>String(h).padStart(2,"0")+":00";
+const media=a=>{const b=a.filter(ok);return b.length?b.reduce((x,y)=>x+y,0)/b.length:NaN};
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const alfa=(hex,a)=>{const h=hex.replace("#","");const n=parseInt(h.length===3?h.replace(/./g,c=>c+c):h,16);return`rgba(${n>>16&255},${n>>8&255},${n&255},${a})`};
+const MONO='"JetBrains Mono", ui-monospace, Menlo, monospace', CUERPO='"Public Sans", system-ui, sans-serif';
+const PCFG={displaylogo:false,responsive:true,modeBarButtonsToRemove:["select2d","lasso2d","autoScale2d","toggleSpikelines","hoverCompareCartesian","hoverClosestCartesian"]};
+function L(o={}){const g=css("--grid"),r=css("--rule");const ax=a=>Object.assign({gridcolor:g,zerolinecolor:r,linecolor:r,tickfont:{family:MONO,size:10},title:{font:{size:11}},automargin:true},a||{});
+  const out=Object.assign({paper_bgcolor:"rgba(0,0,0,0)",plot_bgcolor:"rgba(0,0,0,0)",separators:",.",font:{family:CUERPO,size:12,color:css("--ink2")},
+    margin:{l:48,r:14,t:10,b:38},hoverlabel:{bgcolor:css("--panel"),bordercolor:r,font:{family:CUERPO,size:12,color:css("--ink")}},
+    legend:{orientation:"h",x:0,y:1.16,font:{size:11}},showlegend:false},o);
+  out.xaxis=ax(o.xaxis);out.yaxis=ax(o.yaxis);if(o.yaxis2)out.yaxis2=ax(o.yaxis2);return out}
+const PAL=[[0,[62,155,92]],[.28,[230,216,74]],[.55,[240,160,48]],[.8,[217,69,43]],[1,[122,21,21]]];
+function col(t){t=Math.max(0,Math.min(1,t));for(let i=1;i<PAL.length;i++)if(t<=PAL[i][0]){const a=PAL[i-1],b=PAL[i],u=(t-a[0])/(b[0]-a[0]);return a[1].map((v,k)=>Math.round(v+(b[1][k]-v)*u))}return PAL[PAL.length-1][1]}
+const rgb=c=>`rgb(${c[0]},${c[1]},${c[2]})`;
+const ESCALA=PAL.map(([t,c])=>[t,rgb(c)]);
+$("#legbar").style.background="linear-gradient(90deg,"+PAL.map(([t,c])=>rgb(c)+" "+(t*100)+"%").join(",")+")";
+const alClic=(gd,fn)=>{if(!gd.__clic){gd.__clic=1;gd.on("plotly_click",fn)}};
+const memo=new Map();function cache(k,fn){if(memo.has(k))return memo.get(k);const v=fn();if(memo.size>400)memo.clear();memo.set(k,v);return v}
+
+/* ---------- datos ---------- */
+const O=OUT.ortools, NIV=O.niveles, PSTAR0=OUT.res.p_star, FAN=OUT.fan, CAL=OUT.alertas;
+const EST=MAPA.estaciones, SD=EST.filter(e=>e.datos), CL=MAPA.clim, NSD=SD.length;
+const ESTX=new Map(EST.map(e=>[String(e.cod),e]));
+const etiqEst=c=>{const e=ESTX.get(String(c));return`Est. ${c} · ${e?e.municipio:""}`};
+
+/* ---------- optimizador: los 4^8 planes ---------- */
+const NS=O.estaciones.length, NPL=4**NS, PCo=new Int32Array(NPL), PDi=new Float64Array(NPL);
+for(let p=0;p<NPL;p++){let c=0,d=0,x=p;for(let s=0;s<NS;s++){const j=x&3;x>>=2;c+=O.costo[s][j];d+=O.esperados[s][j]}PCo[p]=c;PDi[p]=d}
+const CMAX=O.costo.reduce((a,r)=>a+r[r.length-1],0), MEJOR=new Int32Array(CMAX+1).fill(-1);
+{const porC=new Int32Array(CMAX+1).fill(-1);for(let p=0;p<NPL;p++){const c=PCo[p];if(porC[c]<0||PDi[p]<PDi[porC[c]]-1e-12)porC[c]=p}
+ let b=-1;for(let c=0;c<=CMAX;c++){const q=porC[c];if(q>=0&&(b<0||PDi[q]<PDi[b]-1e-12))b=q;MEJOR[c]=b}}
+const nivelesDe=p=>[...Array(NS)].map((_,s)=>(p>>(2*s))&3);
+const diasPlan=lv=>lv.reduce((a,j,s)=>a+O.esperados[s][j],0), costoPlan=lv=>lv.reduce((a,j,s)=>a+O.costo[s][j],0);
+const UNIF=[0,1,2,3].map(j=>({d:diasPlan(Array(NS).fill(j)),c:costoPlan(Array(NS).fill(j))}));
+
+/* ---------- estado (y enlace compartible) ---------- */
+const st={v:"pm",r:"idw",b:"auto",op:.8,m:0,t:0,h:8,red:0,pl:"no",sel:null,fe:String(O.estaciones[O.estaciones.length-1]),fd:0,fm:"con",ps:PSTAR0,wm:5,wf:1,cal:"p",B:155,mio:Array(NS).fill(0)};
+const DEF=JSON.parse(JSON.stringify(st));
+let PLAN_OPT=nivelesDe(MEJOR[st.B]);
+function leeHash(){const q=new URLSearchParams(location.hash.slice(1));
+  const en=(k,lista)=>{const v=q.get(k);if(v!=null&&lista.includes(v))st[k]=v};
+  const num=(k,lo,hi,ent)=>{const x=q.get(k);if(x==null||x==="")return;const n=+x;if(isFinite(n)&&n>=lo&&n<=hi&&(!ent||Number.isInteger(n)))st[k]=n};
+  en("v",["pm","ex"]);en("r",["idw","zon","est"]);en("b",["auto","osm","none"]);en("pl",["no","opt","mio"]);en("fm",["con","sin","cmp"]);en("cal",["p","r"]);en("fe",Object.keys(FAN));
+  num("op",.2,1);num("m",0,12,1);num("t",0,2,1);num("h",0,23,1);num("red",0,30,1);num("ps",.01,.99);num("wm",1,10,1);num("wf",1,5,1);num("B",0,CMAX,1);num("fd",0,(FAN[st.fe]||[]).length-1,1);
+  if(st.red%10)st.red=0;
+  const s=q.get("sel");if(s){const [t,v]=[s[0],s.slice(2)];if(t==="m"){const k=MAPA.municipios.findIndex(m=>m.nombre===v);if(k>=0)st.sel={t:"m",k}}else if(t==="e"&&ESTX.has(v))st.sel={t:"e",cod:+v}}
+  const mio=q.get("mio");if(mio&&new RegExp(`^[0-3]{${NS}}$`).test(mio))st.mio=[...mio].map(Number);
+  PLAN_OPT=nivelesDe(MEJOR[st.B])}
+let tHash=null;
+function escribeHash(){clearTimeout(tHash);tHash=setTimeout(()=>{const q=new URLSearchParams();
+  for(const k of["v","r","b","op","m","t","h","red","pl","fe","fd","fm","ps","wm","wf","cal","B"])if(st[k]!==DEF[k])q.set(k,st[k]);
+  if(st.sel)q.set("sel",st.sel.t==="m"?"m:"+MAPA.municipios[st.sel.k].nombre:"e:"+st.sel.cod);
+  if(st.mio.some(x=>x))q.set("mio",st.mio.join(""));
+  history.replaceState(null,"",q.toString()?"#"+q.toString():location.pathname+location.search)},120)}
+const claveSel=()=>!st.sel?"valle":st.sel.t==="m"?"m"+st.sel.k:"e"+st.sel.cod;
+const clavePlan=()=>st.pl==="opt"?"o"+PLAN_OPT.join(""):st.pl==="mio"?"o"+st.mio.join(""):"r"+st.red;
+
+/* ---------- malla IDW (misma que el cuaderno: 0,3 km, potencia 2) ---------- */
+const W=MAPA.W,H=MAPA.H,G=0.3,NX=Math.ceil(W/G),NY=Math.ceil(H/G);
+const MUN=MAPA.municipios.map((m,k)=>({n:m.nombre,a:m.area_km2,p:new Path2D(m.d),k}));
+const munIdx=new Int8Array(NX*NY).fill(-1);
+{const c2=document.createElement("canvas").getContext("2d");for(let j=0;j<NY;j++)for(let i=0;i<NX;i++){const x=(i+.5)*G,y=(j+.5)*G;for(let k=0;k<MUN.length;k++)if(c2.isPointInPath(MUN[k].p,x,y)){munIdx[j*NX+i]=k;break}}}
+const CELDAS=MUN.map((_,k)=>{const a=[];for(let q=0;q<munIdx.length;q++)if(munIdx[q]===k)a.push(q);return Int32Array.from(a)});
+const D2=new Float32Array(NX*NY*NSD);
+for(let j=0;j<NY;j++)for(let i=0;i<NX;i++){const q=j*NX+i,x=(i+.5)*G,y=(j+.5)*G;for(let s=0;s<NSD;s++){const dx=x-SD[s].x,dy=y-SD[s].y;D2[q*NSD+s]=dx*dx+dy*dy}}
+function idwCelda(q,vals){let n=0,d=0;const o=q*NSD;for(let s=0;s<NSD;s++){const v=vals[s];if(v!==v)continue;const r2=D2[o+s];if(r2<1e-6)return v;const w=1/r2;n+=w*v;d+=w}return d?n/d:NaN}
+// El promedio zonal es lineal en los valores de las estaciones: se guardan los pesos medios por municipio para cada conjunto de estaciones con dato.
+const PESOS=new Map();
+function pesos(mask){let A=PESOS.get(mask);if(A)return A;
+  A=MUN.map((_,k)=>{const acc=new Float64Array(NSD),cs=CELDAS[k];for(const q of cs){const o=q*NSD;let d=0,hit=-1;
+      for(let s=0;s<NSD;s++){if(mask.charCodeAt(s)!==49)continue;const r2=D2[o+s];if(r2<1e-6){hit=s;break}d+=1/r2}
+      if(hit>=0){acc[hit]+=1;continue}if(!d)continue;for(let s=0;s<NSD;s++)if(mask.charCodeAt(s)===49)acc[s]+=(1/D2[o+s])/d}
+    const n=cs.length||1;for(let s=0;s<NSD;s++)acc[s]/=n;return acc});
+  PESOS.set(mask,A);return A}
+
+/* ---------- valores por estación (con contingencia o plan) ---------- */
+function reduccion(cod){const i=O.estaciones.indexOf(+cod);
+  if(st.pl==="opt")return i<0?0:NIV[PLAN_OPT[i]];if(st.pl==="mio")return i<0?0:NIV[st.mio[i]];return st.red/100}
+function valor(cod,o={}){const m=o.m??st.m,t=o.t??st.t,h=o.h??st.h,v0=o.v??st.v;const c=CL[cod];if(!c)return null;
+  if(v0==="ex"){if(m){const x=c.excede[m-1];return x==null?null:x*100}const xs=c.excede.filter(x=>x!=null);return xs.length?xs.reduce((a,b)=>a+b,0)/xs.length*100:null}
+  const tb=m?(c.mensual[m]||[])[t]:c.anual[t];if(!tb)return null;let v=tb[h];if(v==null)return null;
+  const lv=o.sin?0:reduccion(cod);
+  if(lv>0&&t===0&&h>=6&&h<=20){const bg=Math.min(...tb.filter(x=>x!=null));v=bg+(v-bg)*(1-lv)}
+  return v}
+function zonales(o){const vals=SD.map(e=>valor(e.cod,o));const mask=vals.map(v=>v==null?"0":"1").join("");if(!mask.includes("1"))return MUN.map(()=>NaN);
+  const A=pesos(mask);return A.map(a=>{let z=0;for(let s=0;s<NSD;s++)if(vals[s]!=null)z+=a[s]*vals[s];return z})}
+const valle=o=>media(zonales(o));
+function serieSel(o){if(st.sel&&st.sel.t==="e")return valor(st.sel.cod,o);const Z=zonales(o);return st.sel?Z[st.sel.k]:media(Z)}
+function nombreSel(){if(!st.sel)return"Promedio del valle";if(st.sel.t==="m")return MUN[st.sel.k].n;const e=ESTX.get(String(st.sel.cod));return`Est. ${e.cod} · ${e.nombre}`}
+const U=()=>st.v==="ex"?" %":" µg/m³", VMAX=()=>st.v==="ex"?60:45;
+
+/* ---------- estado actual del mapa ---------- */
+const GRID=new Float32Array(NX*NY);let ZON=[];
+function calcula(){const vals=SD.map(e=>{const v=valor(e.cod);return v==null?NaN:v});for(let q=0;q<GRID.length;q++)GRID[q]=idwCelda(q,vals);
+  ZON=MUN.map((m,k)=>{let s=0,mx=-Infinity;for(const q of CELDAS[k]){const g=GRID[q];s+=g;if(g>mx)mx=g}return{n:m.n,a:m.a,k,m:CELDAS[k].length?s/CELDAS[k].length:NaN,mx}})}
+
+/* ---------- raster IDW recortado a los municipios ---------- */
+const K=6,chica=document.createElement("canvas"),grande=document.createElement("canvas");chica.width=NX;chica.height=NY;grande.width=NX*K;grande.height=NY*K;
+const cctx=chica.getContext("2d"),gctx=grande.getContext("2d");
+const RECORTE=new Path2D();{const M=new DOMMatrix().scaleSelf(K/G,K/G);MUN.forEach(m=>RECORTE.addPath(m.p,M))}
+function raster(vm){const im=cctx.createImageData(NX,NY),d=im.data;for(let q=0;q<GRID.length;q++){const g=GRID[q];if(g!==g)continue;const c=col(g/vm);d[q*4]=c[0];d[q*4+1]=c[1];d[q*4+2]=c[2];d[q*4+3]=255}
+  cctx.putImageData(im,0,0);gctx.clearRect(0,0,grande.width,grande.height);gctx.save();gctx.clip(RECORTE);gctx.imageSmoothingEnabled=true;gctx.imageSmoothingQuality="high";
+  gctx.drawImage(chica,0,0,grande.width,grande.height);gctx.restore();return grande.toDataURL("image/png")}
+const aLL=(x,y)=>[GEO.af[0][0]+GEO.af[0][1]*x+GEO.af[0][2]*y,GEO.af[1][0]+GEO.af[1][1]*x+GEO.af[1][2]*y];
+const aXY=(lo,la)=>[GEO.inv[0][0]+GEO.inv[0][1]*lo+GEO.inv[0][2]*la,GEO.inv[1][0]+GEO.inv[1][1]*lo+GEO.inv[1][2]*la];
+const ESQ=[aLL(0,0),aLL(NX*G,0),aLL(NX*G,NY*G),aLL(0,NY*G)];
+const CENTRO=(()=>{const c=aLL(W/2,H/2);return{lon:c[0],lat:c[1]}})();
+const centroMun=k=>{const f=GEO.mun.features.find(f=>f.properties.nombre===MUN[k].n);const pts=f.geometry.coordinates.flat(f.geometry.type==="Polygon"?1:2);
+  const lo=pts.map(p=>p[0]),la=pts.map(p=>p[1]);return{lon:(Math.min(...lo)+Math.max(...lo))/2,lat:(Math.min(...la)+Math.max(...la))/2}};
+
+/* ---------- mapa (Plotly sobre mapa de calles) ---------- */
+const gdM=$("#mapa");let VIEW=null,mapaListo=false;
+function zoomEncuadre(){const w=gdM.clientWidth||640,h=gdM.clientHeight||520;const mpp=Math.max(W*1000/w,H*1000/h)*1.06;return Math.log2(78271.517*Math.cos(CENTRO.lat*Math.PI/180)/mpp)}
+const oscuro=()=>{const t=document.documentElement.dataset.theme;return t?t==="dark":matchMedia("(prefers-color-scheme: dark)").matches};
+const GLIFOS="https://fonts.openmaptiles.org/{fontstack}/{range}.pbf";
+const ESRI="Esri, HERE, Garmin, © colaboradores de OpenStreetMap";
+const esri=v=>[`https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_${v}/MapServer/tile/{z}/{y}/{x}`];
+const tonoEsri=()=>oscuro()?"Dark_Gray":"Light_Gray";
+// El estilo no cambia nunca (fondo transparente: se ve el color del panel) y las capas tienen posición fija: se ocultan con
+// opacidad 0. Plotly vuelve a insertar justo bajo las trazas una capa que reaparece o cambia de fuente, lo que taparía el
+// mapa de calor; por eso, al cambiar el tema o el mapa base, el mapa se reconstruye (reiniciaMapa).
+const ESTILO={version:8,name:"gemelo",glyphs:GLIFOS,sources:{},layers:[{id:"fondo",type:"background",paint:{"background-color":"rgba(0,0,0,0)"}}]};
+const OSM=["https://tile.openstreetmap.org/{z}/{x}/{y}.png"], VACIO={type:"FeatureCollection",features:[]};
+const PNG0="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=";
+let ultimoRaster=PNG0;
+const nivelEst=e=>{const i=O.estaciones.indexOf(e.cod);if(i<0||st.pl==="no")return 0;return st.pl==="opt"?PLAN_OPT[i]:st.mio[i]};
+function trazasMapa(vm){const T=[],grandes=st.r==="est";
+  T.push({type:"choroplethmapbox",name:"municipios",geojson:GEO.mun,featureidkey:"properties.nombre",locations:ZON.map(z=>z.n),z:ZON.map(z=>z.m),zmin:0,zmax:vm,colorscale:ESCALA,showscale:false,
+    marker:{opacity:st.r==="zon"?st.op:0.02,line:{width:0}},customdata:ZON.map(z=>[nf1(z.m),nf1(z.mx)]),
+    hovertemplate:`<b>%{location}</b><br>Promedio zonal: %{customdata[0]}${U()}<br>Máx. celda: %{customdata[1]}${U()}<extra></extra>`});
+  const halo=EST.filter(e=>nivelEst(e)>0);
+  if(halo.length)T.push({type:"scattermapbox",mode:"markers",lon:halo.map(e=>e.lon),lat:halo.map(e=>e.lat),marker:{size:halo.map(e=>16+nivelEst(e)*7),color:css("--c1"),opacity:.45},hoverinfo:"skip"});
+  if(st.sel&&st.sel.t==="e"){const e=ESTX.get(String(st.sel.cod));T.push({type:"scattermapbox",mode:"markers",lon:[e.lon],lat:[e.lat],marker:{size:grandes?40:30,color:css("--accent"),opacity:.6},hoverinfo:"skip"})}
+  T.push({type:"scattermapbox",mode:"markers",lon:EST.map(e=>e.lon),lat:EST.map(e=>e.lat),marker:{size:EST.map(e=>e.datos?(grandes?22:13):9),color:css("--ink"),opacity:.9},hoverinfo:"skip"});
+  const vv=EST.map(e=>e.datos?valor(e.cod):null);
+  // siempre color numérico con escala (cambiar entre lista de colores y escala hace fallar a Plotly al pasar de un modo a otro)
+  const mk=grandes?{size:EST.map(e=>e.datos?17:5),color:vv.map(v=>v==null?0:v),cmin:0,cmax:vm,colorscale:ESCALA,opacity:1}
+    :{size:EST.map(e=>e.datos?8:5),color:EST.map(e=>e.datos?1:0),cmin:0,cmax:1,colorscale:[[0,css("--land")],[1,css("--panel")]],opacity:1};
+  T.push({type:"scattermapbox",mode:"markers",name:"estaciones",lon:EST.map(e=>e.lon),lat:EST.map(e=>e.lat),marker:mk,
+    customdata:EST.map((e,i)=>[e.nombre,e.municipio,e.cod,vv[i]==null?"sin datos":nf1(vv[i])+U(),nivelEst(e)?`<br>Plan: −${Math.round(NIV[nivelEst(e)]*100)} % de tráfico`:"",FAN[String(e.cod)]?"<br><i>Clic: seleccionar y ver su pronóstico</i>":"<br><i>Clic: seleccionar</i>"]),
+    hovertemplate:"<b>%{customdata[0]}</b><br>Est. %{customdata[2]} · %{customdata[1]}<br>%{customdata[3]}%{customdata[4]}%{customdata[5]}<extra></extra>"});
+  return T}
+function capas(vm){const idw=st.r==="idw";if(idw)ultimoRaster=raster(vm);
+  const selF=st.sel&&st.sel.t==="m"?{type:"FeatureCollection",features:GEO.mun.features.filter(f=>f.properties.nombre===MUN[st.sel.k].n)}:VACIO;
+  return[
+    {sourcetype:"raster",source:st.b==="osm"?OSM:esri(tonoEsri()+"_Base"),type:"raster",opacity:st.b==="none"?0:1,below:"traces",sourceattribution:st.b==="osm"?"© colaboradores de OpenStreetMap":ESRI},
+    {sourcetype:"image",source:ultimoRaster,coordinates:ESQ,type:"raster",opacity:idw?st.op:0,below:"traces"},
+    {sourcetype:"geojson",source:GEO.mun,type:"line",color:css("--ink"),opacity:.6,line:{width:1},below:"traces"},
+    {sourcetype:"geojson",source:GEO.rio_f,type:"line",color:css("--river"),opacity:st.b==="none"?1:0,line:{width:2,dash:[2,1]},below:"traces"},
+    {sourcetype:"raster",source:esri(tonoEsri()+"_Reference"),type:"raster",opacity:st.b==="auto"?1:0,below:"traces",sourceattribution:ESRI},
+    {sourcetype:"geojson",source:selF,type:"line",color:css("--panel"),line:{width:7},below:"traces"},
+    {sourcetype:"geojson",source:selF,type:"line",color:css("--ink"),line:{width:3},below:"traces"}]}
+GEO.rio_f={type:"Feature",properties:{},geometry:{type:"LineString",coordinates:GEO.rio}};
+function reiniciaMapa(){Plotly.purge(gdM);mapaListo=false;cambioMapa(true)}
+function dibujaMapa(){calcula();const vm=VMAX();if(!VIEW)VIEW={center:{...CENTRO},zoom:zoomEncuadre()};
+  const lay={margin:{l:0,r:0,t:0,b:0},paper_bgcolor:css("--land"),showlegend:false,dragmode:"pan",uirevision:"mapa",hovermode:"closest",
+    hoverlabel:{bgcolor:css("--panel"),bordercolor:css("--rule"),font:{family:CUERPO,size:12,color:css("--ink")}},
+    mapbox:{style:ESTILO,center:VIEW.center,zoom:VIEW.zoom,layers:capas(vm)}};
+  Plotly.react(gdM,trazasMapa(vm),lay,Object.assign({},PCFG,{scrollZoom:true})).then(()=>{const conMapa=enganchaMapa();if(!mapaListo){mapaListo=true;enlazaMapa(!conMapa)}});
+  leyenda(vm);lectura()}
+function enlazaMapa(conPlotly){
+  // respaldo: el clic de Plotly en mapas depende de que antes se haya calculado el hover (falla en pantallas táctiles)
+  if(conPlotly)gdM.on("plotly_click",ev=>{const p=ev.points&&ev.points[0];if(!p)return;
+    if(p.data.name==="estaciones")selecciona({t:"e",cod:p.customdata[2]});
+    else if(p.data.name==="municipios"){const k=MUN.findIndex(m=>m.n===p.location);if(k>=0)selecciona({t:"m",k})}});
+  gdM.on("plotly_relayout",ev=>{if(ev["mapbox.center"])VIEW.center=ev["mapbox.center"];if(ev["mapbox.zoom"]!=null)VIEW.zoom=ev["mapbox.zoom"]})}
+// Clic y lectura del puntero directamente sobre el mapa de mapbox-gl (Plotly lo expone en _subplot.map).
+function enganchaMapa(){const sub=gdM._fullLayout&&gdM._fullLayout.mapbox&&gdM._fullLayout.mapbox._subplot,map=sub&&sub.map;if(!map)return false;if(map.__gemelo)return true;map.__gemelo=1;
+  map.on("click",e=>{let mejor=null,dm=14*14;for(const s of EST){const q=map.project([s.lon,s.lat]),d=(q.x-e.point.x)**2+(q.y-e.point.y)**2;if(d<dm){dm=d;mejor=s}}
+    if(mejor){selecciona({t:"e",cod:mejor.cod});return}
+    const [x,y]=aXY(e.lngLat.lng,e.lngLat.lat),i=Math.floor(x/G),j=Math.floor(y/G);if(i>=0&&j>=0&&i<NX&&j<NY&&munIdx[j*NX+i]>=0)selecciona({t:"m",k:munIdx[j*NX+i]})});
+  const box=$("#puntero"),txt0=box.textContent;
+  map.on("mousemove",e=>{const [x,y]=aXY(e.lngLat.lng,e.lngLat.lat),i=Math.floor(x/G),j=Math.floor(y/G);
+    if(i<0||j<0||i>=NX||j>=NY||munIdx[j*NX+i]<0){box.textContent="Fuera de los 10 municipios del croquis";return}
+    const q=j*NX+i;box.innerHTML=`<b>${MUN[munIdx[q]].n}</b> · ${nf1(GRID[q])}${U()} interpolado en este punto`});
+  map.getCanvas().addEventListener("mouseleave",()=>box.textContent=txt0);return true}
+function leyenda(vm){$("#lg0").textContent="0";$("#lg1").textContent=nf0(vm/2);$("#lg2").textContent=nf0(vm)+U();
+  const m=$("#lg-lim");m.hidden=st.v!=="pm";m.style.left=`calc(${37/vm*100}% - 1px)`}
+function lectura(){const zz=ZON.filter(z=>ok(z.m));if(!zz.length)return;
+  const mx=zz.reduce((a,z)=>z.m>a.m?z:a),mn=zz.reduce((a,z)=>z.m<a.m?z:a);
+  $("#t-prom").textContent=nf1(media(zz.map(z=>z.m)));$("#t-max").textContent=nf1(mx.m);$("#t-max-n").textContent=mx.n;$("#t-min").textContent=nf1(mn.m);$("#t-min-n").textContent=mn.n;
+  let sv=NaN;if(st.sel)sv=st.sel.t==="m"?ZON[st.sel.k].m:valor(st.sel.cod);
+  $("#t-sel").textContent=st.sel?nf1(sv):"–";$("#t-sel-n").textContent=st.sel?nombreSel():"clic en el mapa o la tabla";
+  $("#lect-tag").textContent=st.v==="pm"?`${TIPOS[st.t]} · ${hh(st.h)}`:`% días > 37 · ${MESES[st.m]}`;
+  const ks=st.sel&&st.sel.t==="m"?st.sel.k:-1;
+  $("#tab-zon tbody").innerHTML=[...zz].sort((a,b)=>b.m-a.m).map(z=>`<tr class="clic${z.k===ks?" sel":""}" data-k="${z.k}"><td class="trunc" title="${z.n}">${z.n}</td><td class="mono">${nf1(z.m)}</td><td class="mono">${nf1(z.mx)}</td><td class="mono">${nf1(z.a)}</td></tr>`).join("")}
+$("#tab-zon tbody").addEventListener("click",e=>{const tr=e.target.closest("tr[data-k]");if(!tr)return;const k=+tr.dataset.k;
+  const ya=st.sel&&st.sel.t==="m"&&st.sel.k===k;selecciona({t:"m",k});
+  if(!ya){VIEW={center:centroMun(k),zoom:Math.max(VIEW.zoom,zoomEncuadre()+1)};Plotly.relayout(gdM,{"mapbox.center":VIEW.center,"mapbox.zoom":VIEW.zoom})}});
+
+/* ---------- perfiles de la selección ---------- */
+const gdP=$("#perfil"),gdH=$("#huella");
+function dibujaPerfil(){const sk=claveSel(),pk=clavePlan(),hayMedida=st.v==="pm"&&(st.red>0||st.pl!=="no");
+  $("#perfil-tag").textContent=nombreSel();
+  if(st.v==="pm"){const hs=[...Array(24).keys()];
+    $("#perfil-tit").textContent="Perfil horario · "+TIPOS[st.t];
+    const sel=cache(`p|${sk}|${st.m}|${st.t}|${pk}`,()=>hs.map(h=>serieSel({h})));
+    const T=[];
+    if(st.sel)T.push({x:hs,y:cache(`v|${st.m}|${st.t}|${pk}`,()=>hs.map(h=>valle({h}))),name:"Promedio del valle",mode:"lines",line:{color:css("--c1"),width:1.6,dash:"dot"},hovertemplate:"%{y:.1f}"});
+    [0,1,2].filter(t=>t!==st.t).forEach(t=>T.push({x:hs,y:cache(`p|${sk}|${st.m}|${t}|${pk}`,()=>hs.map(h=>serieSel({h,t}))),name:TIPOS[t],mode:"lines",line:{color:css("--muted"),width:1,dash:t===1?"dash":"longdash"},hovertemplate:"%{y:.1f}"}));
+    if(hayMedida)T.push({x:hs,y:cache(`s|${sk}|${st.m}|${st.t}`,()=>hs.map(h=>serieSel({h,sin:true}))),name:"Sin contingencia",mode:"lines",line:{color:css("--ink2"),width:1.5,dash:"dot"},hovertemplate:"%{y:.1f}"});
+    T.push({x:hs,y:sel,name:nombreSel()+" · "+TIPOS[st.t],mode:"lines+markers",line:{color:css("--accent"),width:3},marker:{size:5},hovertemplate:"%{y:.1f} µg/m³"});
+    Plotly.react(gdP,T,L({showlegend:true,hovermode:"x unified",margin:{l:48,r:10,t:30,b:36},
+      xaxis:{range:[-.5,23.5],tickvals:[0,3,6,9,12,15,18,21],ticktext:["00h","03h","06h","09h","12h","15h","18h","21h"],fixedrange:true},yaxis:{title:{text:"PM2.5 (µg/m³)"},rangemode:"tozero",fixedrange:true},
+      shapes:[{type:"line",x0:st.h,x1:st.h,yref:"paper",y0:0,y1:1,line:{color:css("--accent"),width:1.5}},{type:"line",xref:"paper",x0:0,x1:1,y0:37,y1:37,line:{color:css("--bad"),width:1,dash:"dash"}}],
+      annotations:[{xref:"paper",x:1,y:37,yanchor:"bottom",xanchor:"right",showarrow:false,text:"37 µg/m³",font:{size:10,color:css("--bad")}}]}),PCFG);
+    $("#perfil-nota").textContent=`Climatología horaria de ${MESES[st.m].toLowerCase()} para ${nombreSel().toLowerCase().startsWith("est")?"la estación":nombreSel()}. La línea vertical es la hora del mapa: clic en el gráfico para cambiarla.${hayMedida?" La contingencia solo actúa en días laborales de 6 a 20 h.":""}`}
+  else{const ms=[...Array(12).keys()].map(i=>i+1);
+    $("#perfil-tit").textContent="Ciclo anual · % de días > 37";
+    const sel=cache(`pe|${sk}`,()=>ms.map(m=>serieSel({m,v:"ex"}))),vl=cache("ve",()=>ms.map(m=>valle({m,v:"ex"})));
+    const T=[{x:MES3,y:sel,type:"bar",name:nombreSel(),marker:{color:ms.map(m=>m===st.m?css("--accent"):alfa(css("--accent"),.45))},hovertemplate:"%{y:.1f} %"}];
+    if(st.sel)T.push({x:MES3,y:vl,name:"Promedio del valle",mode:"lines+markers",line:{color:css("--c1"),width:1.6,dash:"dot"},hovertemplate:"%{y:.1f} %"});
+    Plotly.react(gdP,T,L({showlegend:true,hovermode:"x unified",margin:{l:48,r:10,t:30,b:36},xaxis:{fixedrange:true},yaxis:{title:{text:"% de días con media 24 h > 37"},rangemode:"tozero",fixedrange:true}}),PCFG);
+    $("#perfil-nota").textContent="Porcentaje de días del mes con media de 24 h por encima de 37 µg/m³. Clic en un mes para verlo en el mapa."}
+  alClic(gdP,ev=>{const p=ev.points[0];if(st.v==="pm"){st.h=Math.round(p.x)}else{st.m=MES3.indexOf(p.x)+1}cambioMapa()})}
+function dibujaHuella(){const sk=claveSel(),pk=clavePlan();
+  if(st.v==="pm"){$("#huella-tit").textContent="Mes × hora · "+TIPOS[st.t];$("#huella-tag").textContent=nombreSel();
+    const z=cache(`h|${sk}|${st.t}|${pk}`,()=>MES3.map((_,i)=>[...Array(24).keys()].map(h=>{const v=serieSel({m:i+1,h});return ok(v)?v:null})));
+    const sh=[{type:"line",x0:st.h,x1:st.h,yref:"paper",y0:0,y1:1,line:{color:css("--ink"),width:1.5}}];
+    if(st.m)sh.push({type:"rect",x0:-.5,x1:23.5,y0:st.m-1.5,y1:st.m-.5,line:{color:css("--ink"),width:1.5}});
+    Plotly.react(gdH,[{type:"heatmap",z,x:[...Array(24).keys()],y:[...Array(12).keys()],colorscale:ESCALA,zmin:0,zmax:45,xgap:1,ygap:1,
+      colorbar:{thickness:10,len:.9,ticksuffix:"",title:{text:"µg/m³",side:"right",font:{size:10}},tickfont:{family:MONO,size:9}},customdata:MES3.map(m=>Array(24).fill(m)),
+      hovertemplate:"%{customdata} · %{x}:00<br>%{z:.1f} µg/m³<extra></extra>"}],
+      L({margin:{l:40,r:6,t:6,b:36},shapes:sh,xaxis:{tickvals:[0,3,6,9,12,15,18,21],ticktext:["00h","03h","06h","09h","12h","15h","18h","21h"],fixedrange:true,showgrid:false},
+        yaxis:{tickvals:[...Array(12).keys()],ticktext:MES3,autorange:"reversed",fixedrange:true,showgrid:false}}),PCFG);
+    $("#huella-nota").textContent="Cada celda es la climatología de un mes y una hora. Clic en una celda para llevar ese mes y esa hora al mapa."}
+  else{$("#huella-tit").textContent="Excedencias por estación y mes";$("#huella-tag").textContent="% de días > 37";
+    const z=SD.map(e=>[...Array(12).keys()].map(i=>{const v=valor(e.cod,{m:i+1,v:"ex"});return ok(v)?v:null}));
+    const sh=[];if(st.m)sh.push({type:"rect",x0:st.m-1.5,x1:st.m-.5,yref:"paper",y0:0,y1:1,line:{color:css("--ink"),width:1.5}});
+    const si=st.sel&&st.sel.t==="e"?SD.findIndex(e=>e.cod===st.sel.cod):-1;if(si>=0)sh.push({type:"rect",xref:"paper",x0:0,x1:1,y0:si-.5,y1:si+.5,line:{color:css("--accent"),width:2}});
+    Plotly.react(gdH,[{type:"heatmap",z,x:[...Array(12).keys()],y:[...Array(SD.length).keys()],colorscale:ESCALA,zmin:0,zmax:60,xgap:1,ygap:1,
+      colorbar:{thickness:10,len:.9,title:{text:"%",side:"right",font:{size:10}},tickfont:{family:MONO,size:9}},customdata:SD.map(e=>MES3.map(m=>[etiqEst(e.cod),m])),
+      hovertemplate:"%{customdata[0]} · %{customdata[1]}<br>%{z:.1f} % de días<extra></extra>"}],
+      L({margin:{l:120,r:6,t:6,b:30},shapes:sh,xaxis:{tickvals:[...Array(12).keys()],ticktext:MES3,fixedrange:true,showgrid:false},
+        yaxis:{tickvals:[...Array(SD.length).keys()],ticktext:SD.map(e=>etiqEst(e.cod)),autorange:"reversed",fixedrange:true,showgrid:false,tickfont:{size:9}}}),PCFG);
+    $("#huella-nota").textContent="Celdas vacías: meses sin datos suficientes en esa estación. Clic en una celda para seleccionar la estación y el mes."}
+  alClic(gdH,ev=>{const p=ev.points[0];if(st.v==="pm"){st.m=p.y+1;st.h=p.x;cambioMapa()}else{st.m=p.x+1;const e=SD[p.y];st.sel=null;selecciona({t:"e",cod:e.cod})}})}
+
+/* ---------- pronóstico (abanico) ---------- */
+const gdF=$("#fan");
+Object.keys(FAN).forEach(c=>$("#f-est").add(new Option(etiqEst(c),c)));
+const fechas=(idx0,n)=>{const t=Date.parse(idx0.replace(" ","T")+"Z");return[...Array(n)].map((_,i)=>new Date(t+i*36e5).toISOString().slice(0,16).replace("T"," "))};
+const filaCal=(c,dia)=>(CAL[c]||[]).find(r=>r[0]===dia.slice(5));
+const resultado=(alerta,ev)=>alerta?(ev?["Acierto","good"]:["Falsa alarma","warn"]):(ev?["No avisada","bad"]:["Sin alerta, correcto","good"]);
+function dibujaFan(){const D=FAN[st.fe];if(!D)return;st.fd=Math.min(st.fd,D.length-1);const d=D[st.fd],X=fechas(d.idx0,d.obs.length),T=[],c1=css("--c1"),ac=css("--accent");
+  $("#f-est").value=st.fe;
+  $("#f-dias").innerHTML=D.map((x,i)=>{const r=filaCal(st.fe,x.dia),a=x.p>=st.ps;const cl=r?resultado(a,r[3])[1]:"";return`<button class="chip" type="button" data-i="${i}" aria-pressed="${i===st.fd}" title="p = ${pct(x.p)}${r?" · observado "+nf1(r[2])+" µg/m³":""}"><i style="background:var(--${cl||"muted"})"></i>${x.dia.slice(8)}/${x.dia.slice(5,7)} · ${pct(x.p)}</button>`}).join("");
+  const banda=(P,c,nm)=>{T.push({x:X,y:P[0],mode:"lines",line:{width:0},hoverinfo:"skip",showlegend:false});
+    T.push({x:X,y:P[4],mode:"lines",line:{width:0},fill:"tonexty",fillcolor:alfa(c,.16),hoverinfo:"skip",showlegend:false});
+    T.push({x:X,y:P[1],mode:"lines",line:{width:0},hoverinfo:"skip",showlegend:false});
+    T.push({x:X,y:P[3],mode:"lines",line:{width:0},fill:"tonexty",fillcolor:alfa(c,.3),hoverinfo:"skip",showlegend:false});
+    T.push({x:X,y:P[2],mode:"lines",name:nm,line:{color:c,width:2.4},customdata:P[0].map((_,i)=>[P[0][i],P[4][i],P[1][i],P[3][i]]),
+      hovertemplate:`${nm}: %{y:.1f} (P25–P75 %{customdata[2]:.0f}–%{customdata[3]:.0f}; P5–P95 %{customdata[0]:.0f}–%{customdata[1]:.0f})<extra></extra>`})};
+  if(st.fm!=="sin")banda(d.con,c1,"Sincronizado");if(st.fm!=="con")banda(d.sin,ac,"Sin sincronizar");
+  T.push({x:X,y:d.obs,mode:"markers",name:"Observado",marker:{color:css("--ink"),size:6,line:{color:css("--panel"),width:1}},hovertemplate:"Observado: %{y:.1f}<extra></extra>"});
+  Plotly.react(gdF,T,L({showlegend:true,hovermode:"x unified",margin:{l:48,r:10,t:30,b:40},
+    xaxis:{type:"date",tickformat:"%Hh\n%d/%m",hoverformat:"%d/%m %H:%M"},yaxis:{title:{text:"PM2.5 (µg/m³)"},rangemode:"tozero"},
+    shapes:[{type:"rect",x0:X[6],x1:X[X.length-1],yref:"paper",y0:0,y1:1,fillcolor:css("--accent-soft"),opacity:.55,line:{width:0},layer:"below"},
+      {type:"line",xref:"paper",x0:0,x1:1,y0:37,y1:37,line:{color:css("--bad"),width:1.2,dash:"dash"}}],
+    annotations:[{x:X[6],yref:"paper",y:1,xanchor:"left",yanchor:"top",showarrow:false,text:"día evaluado",font:{size:10,color:css("--ink2")}},{xref:"paper",x:1,y:37,xanchor:"right",yanchor:"bottom",showarrow:false,text:"37 µg/m³",font:{size:10,color:css("--bad")}}]}),PCFG);
+  const P=st.fm==="sin"?d.sin:d.con,p=st.fm==="sin"?d.p_sin:d.p,a=p>=st.ps,r=filaCal(st.fe,d.dia);
+  $("#f-p").textContent=st.fm==="cmp"?`${pct(d.p)} vs ${pct(d.p_sin)}`:pct(p);
+  $("#f-m").textContent=nf1(media(P[2].slice(6)))+" µg/m³";
+  $("#f-d-l").textContent=`Decisión con p* = ${nf2(st.ps)}`;$("#f-d").textContent=a?"ALERTAR":"No alertar";$("#f-d-w").className="tile "+(a?"bad":"good");
+  if(r){const [txt,cl]=resultado(a,r[3]);$("#f-r").textContent=txt;$("#f-r-w").className="tile "+cl;$("#f-o").textContent=`media observada ${nf1(r[2])} µg/m³`}else{$("#f-r").textContent="–";$("#f-o").textContent=""}}
+$("#f-dias").addEventListener("click",e=>{const b=e.target.closest("[data-i]");if(!b)return;st.fd=+b.dataset.i;dibujaFan();escribeHash()});
+$("#f-est").onchange=e=>{st.fe=e.target.value;st.fd=0;dibujaFan();escribeHash()};
+$$("[data-fm]").forEach(b=>b.onclick=()=>{st.fm=b.dataset.fm;sincroniza();dibujaFan();escribeHash()});
+
+/* ---------- umbral de alerta ---------- */
+const FILAS=[];for(const c in CAL)for(const [d,p,o,ev] of CAL[c])FILAS.push({c,d,p,o,ev});
+const NEV=FILAS.filter(f=>f.ev).length,NNE=FILAS.length-NEV;
+function conf(ps){let h=0,fa=0,m=0;for(const f of FILAS){if(f.p>=ps){f.ev?h++:fa++}else if(f.ev)m++}return{h,fa,m}}
+const metr=c=>({pod:c.h+c.m?c.h/(c.h+c.m):0,far:c.h+c.fa?c.fa/(c.h+c.fa):0,csi:c.h+c.m+c.fa?c.h/(c.h+c.m+c.fa):0,costo:st.wm*c.m+st.wf*c.fa});
+const UMB=[...Array(100).keys()].map(i=>i/100).concat([1.001]);
+const CONF_U=UMB.map(conf);
+const REGLAS=OUT.res.alertas.map(r=>({n:r.index,h:r.aciertos,fa:r.falsas_alarmas,m:r.no_avisadas}));
+const PERS=REGLAS.find(r=>/^Persistencia/.test(r.n));
+// curva ROC con todos los umbrales distintos
+const ROC=(()=>{const us=[...new Set(FILAS.map(f=>f.p))].sort((a,b)=>b-a);const pts=[[0,0,Infinity]];for(const u of us){const c=conf(u);pts.push([c.fa/NNE,c.h/NEV,u])}pts.push([1,1,0]);return pts})();
+const AUC=ROC.slice(1).reduce((a,p,i)=>a+(p[0]-ROC[i][0])*(p[1]+ROC[i][1])/2,0);
+const gdC=$("#costo"),gdR=$("#roc");
+function dibujaAlertas(){const c=conf(st.ps),m=metr(c);
+  $("#a-h").textContent=c.h;$("#a-fa").textContent=c.fa;$("#a-m").textContent=c.m;$("#a-csi").textContent=nf2(m.csi);$("#a-c").textContent=nf0(m.costo);
+  const costos=CONF_U.map(x=>metr(x).costo),imin=costos.indexOf(Math.min(...costos));
+  const c0=metr(conf(PSTAR0)).costo;$("#a-c-n").textContent=st.ps===PSTAR0?"umbral del cuaderno":(m.costo<=c0?`${nf0(c0-m.costo)} menos que con 0,20`:`${nf0(m.costo-c0)} más que con 0,20`);
+  const cp=metr(PERS).costo;
+  Plotly.react(gdC,[{x:UMB.slice(0,100),y:costos.slice(0,100),mode:"lines",name:"Gemelo",line:{color:css("--c1"),width:2.2},hovertemplate:"p* = %{x:.2f}<br>costo %{y:,.0f}<extra></extra>"},
+    {x:[UMB[imin]],y:[costos[imin]],mode:"markers",name:"Mínimo a posteriori",marker:{symbol:"star",size:13,color:css("--good")},hovertemplate:"Mínimo en prueba: p* = %{x:.2f}, costo %{y:,.0f}<extra></extra>"},
+    {x:[PSTAR0],y:[c0],mode:"markers",name:"p* del cuaderno",marker:{symbol:"diamond",size:10,color:css("--ink")},hovertemplate:"p* = 0,20 (cuaderno): costo %{y:,.0f}<extra></extra>"},
+    {x:[st.ps],y:[m.costo],mode:"markers",name:"Umbral actual",marker:{size:12,color:css("--accent"),line:{color:css("--panel"),width:1.5}},hovertemplate:"Actual: p* = %{x:.2f}, costo %{y:,.0f}<extra></extra>"}],
+    L({showlegend:true,margin:{l:52,r:10,t:30,b:38},xaxis:{title:{text:"umbral p*"},range:[0,1]},yaxis:{title:{text:"costo"},rangemode:"tozero"},hovermode:"closest",
+      shapes:[{type:"line",xref:"paper",x0:0,x1:1,y0:cp,y1:cp,line:{color:css("--ink2"),width:1,dash:"dash"}}],
+      annotations:[{xref:"paper",x:1,y:cp,xanchor:"right",yanchor:"bottom",showarrow:false,text:`persistencia: ${nf0(cp)}`,font:{size:10,color:css("--ink2")}}]}),PCFG);
+  alClic(gdC,ev=>{const x=ev.points[0].x;if(ok(x)){st.ps=Math.min(.99,Math.max(.01,Math.round(x*100)/100));cambioUmbral()}});
+  const fa=c.fa/NNE,pod=m.pod;
+  Plotly.react(gdR,[{x:[0,1],y:[0,1],mode:"lines",line:{color:css("--rule"),dash:"dot"},hoverinfo:"skip"},
+    {x:ROC.map(p=>p[0]),y:ROC.map(p=>p[1]),mode:"lines",line:{color:css("--c1"),width:2.2,shape:"hv"},customdata:ROC.map(p=>ok(p[2])?p[2]:null),hovertemplate:"p* = %{customdata:.2f}<br>detecta %{y:.0%} · falsas %{x:.1%} de los días sin episodio<extra></extra>"},
+    {x:[PERS.fa/NNE],y:[PERS.h/NEV],mode:"markers",marker:{symbol:"square",size:10,color:css("--ink")},hovertemplate:"Persistencia<extra></extra>"},
+    {x:[fa],y:[pod],mode:"markers",marker:{size:12,color:css("--accent"),line:{color:css("--panel"),width:1.5}},hovertemplate:`Umbral actual (${nf2(st.ps)})<extra></extra>`}],
+    L({margin:{l:52,r:10,t:8,b:40},xaxis:{title:{text:"falsas alarmas / días sin episodio"},range:[0,1],tickformat:".0%"},yaxis:{title:{text:"episodios detectados (POD)"},range:[0,1.02],tickformat:".0%"},hovermode:"closest"}),PCFG);
+  $("#roc-tag").textContent="AUC = "+nf2(AUC);
+  const filas=[{n:`Gemelo con p* = ${nf2(st.ps)} (actual)`,...c,act:1},...REGLAS.map(r=>({...r,n:r.n.replace("Gemelo (p ≥ p*)","Gemelo con p* = 0,20 (cuaderno)")}))];
+  const cs=filas.map(f=>metr(f).costo),cm=Math.min(...cs);
+  $("#tab-al tbody").innerHTML=filas.map((f,i)=>{const x=metr(f);return`<tr class="${cs[i]===cm?"sel":""}"><td class="trunc" title="${f.n}">${f.act?"<b>"+f.n+"</b>":f.n}</td><td class="mono">${nf0(f.h)}</td><td class="mono">${nf0(f.fa)}</td><td class="mono">${nf0(f.m)}</td><td class="mono">${pct(x.pod)}</td><td class="mono">${pct(x.far)}</td><td class="mono">${nf2(x.csi)}</td><td class="mono">${nf0(x.costo)}</td></tr>`}).join("");
+  $("#reg-tag").textContent=`no avisada = ${st.wm} · falsa = ${st.wf}`}
+
+/* ---------- calendario ---------- */
+const gdK=$("#cal"),ESTC=Object.keys(CAL);
+const DIAS=[];for(let t=Date.UTC(2017,8,1);t<=Date.UTC(2017,11,31);t+=864e5)DIAS.push(new Date(t).toISOString().slice(0,10));
+const CALM=ESTC.map(c=>new Map(CAL[c].map(r=>[r[0],r])));
+const COLRES=()=>[css("--neutral"),css("--warn"),css("--bad"),css("--good")];
+function dibujaCal(){const res=st.cal==="r",ps=st.ps,ylab=ESTC.map(etiqEst);
+  const z=[],cd=[];
+  ESTC.forEach((c,i)=>{const zr=[],cr=[];DIAS.forEach(d=>{const r=CALM[i].get(d.slice(5));if(!r){zr.push(null);cr.push(["","","",""]);return}
+    const a=r[1]>=ps,cat=a?(r[3]?3:1):(r[3]?2:0);zr.push(res?cat:r[1]);
+    cr.push([pct(r[1]),nf1(r[2]),resultado(a,r[3])[0],(FAN[c]||[]).some(x=>x.dia===d)?"<br><i>Clic: ver el abanico</i>":""])});z.push(zr);cd.push(cr)});
+  const k=COLRES();
+  const escala=res?[[0,k[0]],[.25,k[0]],[.25,k[1]],[.5,k[1]],[.5,k[2]],[.75,k[2]],[.75,k[3]],[1,k[3]]]
+    :[[0,rgb(col(0))],[Math.max(.001,ps*.999),rgb(col(.3))],[Math.min(.999,ps),rgb(col(.5))],[1,rgb(col(1))]];
+  const T=[{type:"heatmap",x:DIAS,y:ylab,z,customdata:cd,colorscale:escala,zmin:res?-.5:0,zmax:res?3.5:1,showscale:!res,xgap:1,ygap:3,
+    colorbar:{thickness:10,len:.9,title:{text:"p",side:"right"},tickformat:".0%",tickfont:{family:MONO,size:9}},
+    hovertemplate:"%{y} · %{x|%d/%m}<br>p = %{customdata[0]} · observado %{customdata[1]} µg/m³<br>%{customdata[2]}%{customdata[3]}<extra></extra>"}];
+  const fx=[],fy=[];ESTC.forEach((c,i)=>(FAN[c]||[]).forEach(x=>{fx.push(x.dia);fy.push(ylab[i])}));
+  T.push({x:fx,y:fy,mode:"markers",marker:{symbol:"diamond-open",size:11,color:css("--ink"),line:{width:2}},hoverinfo:"skip"});
+  if(!res){const ex=[],ey=[];ESTC.forEach((c,i)=>CAL[c].forEach(r=>{if(r[3]){ex.push("2017-"+r[0]);ey.push(ylab[i])}}));
+    T.push({x:ex,y:ey,mode:"markers",marker:{symbol:"line-ew",size:9,line:{color:css("--ink"),width:2}},hoverinfo:"skip"})}
+  const tv=DIAS.filter(d=>/-(01|15)$/.test(d)),MESC=["","","","","","","","","sep","oct","nov","dic"];
+  Plotly.react(gdK,T,L({margin:{l:130,r:10,t:8,b:36},xaxis:{type:"date",tickvals:tv,ticktext:tv.map(d=>+d.slice(8)+" "+MESC[+d.slice(5,7)-1]),showgrid:false},yaxis:{autorange:"reversed",showgrid:false,fixedrange:true},hovermode:"closest"}),PCFG);
+  $("#ley-cal").innerHTML=res?["Sin alerta ni episodio","Falsa alarma","No avisada","Acierto"].map((t,i)=>`<span><i style="background:${k[i]}"></i>${t}</span>`).join("")+`<span>con p* = ${nf2(ps)}</span>`
+    :`<span>Color = probabilidad pronosticada; el amarillo marca p* = ${nf2(ps)}</span><span>▬ día con episodio observado (media 24 h &gt; 37)</span><span>◇ día con abanico guardado</span>`;
+  alClic(gdK,ev=>{const p=ev.points.find(q=>q.data.type==="heatmap")||ev.points[0];if(!p)return;const i=ylab.indexOf(p.y),c=ESTC[i];if(!c)return;const d=String(p.x).slice(0,10);
+    const j=(FAN[c]||[]).findIndex(x=>x.dia===d);st.fe=c;
+    if(j>=0){st.fd=j;dibujaFan();escribeHash();$("#s-pron").scrollIntoView({block:"start"})}else{dibujaFan();if(!(st.sel&&st.sel.t==="e"&&st.sel.cod===+c))selecciona({t:"e",cod:+c})}})}
+$$("[data-cal]").forEach(b=>b.onclick=()=>{st.cal=b.dataset.cal;sincroniza();dibujaCal();escribeHash()});
+
+/* ---------- optimizador ---------- */
+const gdO=$("#pareto");
+function dibujaOpt(){PLAN_OPT=nivelesDe(MEJOR[st.B]);const dO=diasPlan(PLAN_OPT),cO=costoPlan(PLAN_OPT),dM=diasPlan(st.mio),cM=costoPlan(st.mio);
+  $("#o-d").textContent=nf1(dO);$("#o-e").textContent="−"+nf1(O.base-dO);$("#o-g").textContent=`${cO} de ${st.B}`;$("#o-u").textContent=nf1(UNIF[2].d)+" días";$("#o-u-n").textContent=`gasta ${UNIF[2].c}`;
+  const fila=(c,i)=>{const e=ESTX.get(String(c)),l=PLAN_OPT[i];return`<tr><td class="trunc" title="${etiqEst(c)} · ${e?e.nombre:""}">${etiqEst(c)}</td><td><span class="lvl l${l}">${l?"−"+Math.round(NIV[l]*100)+" %":"0"}</span></td><td class="mono">${nf1(O.esperados[i][0])}</td><td class="mono">${nf1(O.esperados[i][l])}</td><td class="mono">${O.costo[i][l]}</td>
+    <td><select data-i="${i}" aria-label="Tu plan para ${etiqEst(c)}">${NIV.map((n,j)=>`<option value="${j}"${st.mio[i]===j?" selected":""}>${j?"−"+Math.round(n*100)+" %":"0"}</option>`).join("")}</select></td></tr>`};
+  $("#tab-opt tbody").innerHTML=O.estaciones.map(fila).join("");
+  $("#tab-opt tfoot").innerHTML=`<tr><td>Total</td><td></td><td class="mono">${nf1(O.base)}</td><td class="mono">${nf1(dO)}</td><td class="mono">${cO}</td><td class="mono">${nf1(dM)} · ${cM}</td></tr>`;
+  const mejorMio=PDi[MEJOR[Math.min(cM,CMAX)]];
+  $("#mio-nota").textContent=st.mio.some(x=>x)?`Tu plan deja ${nf1(dM)} días esperados con un gasto de ${cM}. Con ese mismo presupuesto, el óptimo deja ${nf1(mejorMio)}${dM-mejorMio>.005?` (${nf1(dM-mejorMio)} días menos)`:" (tu plan ya es óptimo)"}.`:"Elige un nivel por estación en la columna «Tu plan» para comparar tu reparto con el óptimo.";
+  const xs=[...Array(CMAX+1).keys()],ys=xs.map(c=>PDi[MEJOR[c]]);
+  const T=[{x:xs,y:ys,mode:"lines",name:"Óptimo exacto (65.536 planes)",line:{color:css("--c1"),width:2.2,shape:"hv"},hovertemplate:"Presupuesto %{x}: %{y:.1f} días<extra></extra>"},
+    {x:O.frontera.map(f=>f.presupuesto),y:O.frontera.map(f=>f.dias_esperados),mode:"markers",name:"CP-SAT (cuaderno)",marker:{size:6,color:css("--panel"),line:{color:css("--c1"),width:1.6}},hovertemplate:"CP-SAT · presupuesto %{x}: %{y:.1f} días<extra></extra>"},
+    {x:UNIF.slice(1).map(u=>u.c),y:UNIF.slice(1).map(u=>u.d),mode:"markers+text",name:"Reducción uniforme",text:["10 %","20 %","30 %"],textposition:"top center",textfont:{size:10,color:css("--bad")},marker:{symbol:"x",size:10,color:css("--bad")},hovertemplate:"Uniforme %{text}: costo %{x}, %{y:.1f} días<extra></extra>"},
+    {x:[cO],y:[dO],mode:"markers",name:"Óptimo elegido",marker:{size:14,color:css("--accent"),line:{color:css("--panel"),width:2}},hovertemplate:"Óptimo: gasto %{x}, %{y:.1f} días<extra></extra>"}];
+  if(st.mio.some(x=>x))T.push({x:[cM],y:[dM],mode:"markers",name:"Tu plan",marker:{symbol:"diamond",size:12,color:css("--ink")},hovertemplate:"Tu plan: gasto %{x}, %{y:.1f} días<extra></extra>"});
+  Plotly.react(gdO,T,L({showlegend:true,margin:{l:52,r:10,t:40,b:40},hovermode:"closest",xaxis:{title:{text:"presupuesto (unidades ilustrativas)"},range:[-4,CMAX+6]},yaxis:{title:{text:"días de excedencia esperados"}},
+    shapes:[{type:"line",x0:st.B,x1:st.B,yref:"paper",y0:0,y1:1,line:{color:css("--accent"),width:1,dash:"dot"}}]}),PCFG);
+  $("#par-tag").textContent=`sin medida: ${nf1(O.base)} días`;
+  alClic(gdO,ev=>{const p=ev.points[0];if(!p||!ok(p.x))return;st.B=Math.max(0,Math.min(CMAX,Math.round(p.x)));cambioPlan()})}
+$("#tab-opt tbody").addEventListener("change",e=>{const s=e.target.closest("select[data-i]");if(!s)return;st.mio[+s.dataset.i]=+s.value;cambioPlan()});
+$("#mio-copia").onclick=()=>{st.mio=[...PLAN_OPT];cambioPlan()};$("#mio-cero").onclick=()=>{st.mio=Array(NS).fill(0);cambioPlan()};
+$("#opt-mapa").onclick=()=>{st.pl="opt";st.red=0;cambioMapa();$("#s-mapa").scrollIntoView({block:"start"})};
+$("#mio-mapa").onclick=()=>{st.pl="mio";st.red=0;cambioMapa();$("#s-mapa").scrollIntoView({block:"start"})};
+
+/* ---------- errores del modelo ---------- */
+function dibujaErr(){const R=OUT.res.rmse_horizonte,hk="horizonte (h)",mods=Object.keys(R[0]).filter(k=>k!==hk),hx=R.map(r=>r[hk]);
+  const colores=[css("--muted"),css("--ink2"),css("--c1"),css("--accent"),css("--good")];
+  Plotly.react($("#rmse"),mods.map((k,i)=>({x:hx,y:R.map(r=>r[k]),name:k,mode:"lines+markers",line:{color:colores[i%colores.length],width:k==="AR + memoria 24 h"?3:1.6,dash:/Persistencia|Climatolog/.test(k)?"dot":"solid"},hovertemplate:`${k}: %{y:.2f}<extra></extra>`})),
+    L({showlegend:true,legend:{orientation:"h",x:0,y:1.3,font:{size:10}},margin:{l:48,r:10,t:52,b:40},hovermode:"x unified",xaxis:{title:{text:"horas adelante"},tickvals:hx},yaxis:{title:{text:"RMSE (µg/m³)"},rangemode:"tozero"}}),PCFG);
+  const S=OUT.res.sincronizacion,sk="horas sin sincronizar",hz=OUT.res.horizonte_predictibilidad_h;
+  Plotly.react($("#sync"),[{x:S.map(r=>r[sk]),y:S.map(r=>r.RMSE),name:"RMSE",mode:"lines+markers",line:{color:css("--c1"),width:2.4},customdata:S.map(r=>r["% del error climatológico"]),hovertemplate:"RMSE %{y:.1f} µg/m³ (%{customdata:.0f} % del error de la climatología)<extra></extra>"},
+    {x:S.map(r=>r[sk]),y:S.map(r=>r.ancho_P5_P95),name:"Ancho P5–P95",yaxis:"y2",mode:"lines+markers",line:{color:css("--accent"),width:1.8,dash:"dash"},hovertemplate:"Banda P5–P95: %{y:.1f} µg/m³<extra></extra>"}],
+    L({showlegend:true,margin:{l:48,r:52,t:30,b:40},hovermode:"x unified",xaxis:{title:{text:"horas sin sincronizar"}},yaxis:{title:{text:"RMSE (µg/m³)"},rangemode:"tozero"},yaxis2:{title:{text:"ancho P5–P95"},overlaying:"y",side:"right",rangemode:"tozero",showgrid:false},
+      shapes:[{type:"line",x0:hz,x1:hz,yref:"paper",y0:0,y1:1,line:{color:css("--bad"),width:1.2,dash:"dot"}},{type:"line",xref:"paper",x0:0,x1:1,y0:OUT.res.rmse_climatologia,y1:OUT.res.rmse_climatologia,line:{color:css("--muted"),width:1,dash:"dash"}}],
+      annotations:[{x:hz,yref:"paper",y:1,xanchor:"left",yanchor:"top",showarrow:false,text:` ${hz} h`,font:{size:10,color:css("--bad")}},{xref:"paper",x:0,y:OUT.res.rmse_climatologia,xanchor:"left",yanchor:"bottom",showarrow:false,text:"error de la climatología",font:{size:10,color:css("--muted")}}]}),PCFG)}
+
+/* ---------- controles, sincronización y orquestación ---------- */
+MESES.forEach((m,i)=>$("#mes").add(new Option(m,i)));TIPOS.forEach((t,i)=>$("#tipo").add(new Option(t,i)));
+$("#bud").max=CMAX;
+$("#k-est").textContent=`${SD.length} / ${EST.length}`;$("#k-h").textContent=OUT.res.horizonte_predictibilidad_h+" h";
+function sincroniza(){
+  $$("[data-v]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===st.v));$$("[data-r]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.r===st.r));
+  $$("[data-fm]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.fm===st.fm));$$("[data-cal]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.cal===st.cal));
+  $("#base").value=st.b;$("#n-base").hidden=!(st.b==="osm"&&location.protocol==="file:");$("#op").value=st.op;$("#o-op").textContent=Math.round(st.op*100)+" %";
+  $("#mes").value=st.m;$("#tipo").value=st.t;$("#hora").value=st.h;$("#o-hora").textContent=hh(st.h);
+  $("#red").value=st.red;$("#red").disabled=st.pl!=="no";$("#o-red").textContent=st.pl!=="no"?"(plan activo)":st.red?"−"+st.red+" %":"0 %";$("#plan").value=st.pl;
+  $("#l-hora").style.opacity=st.v==="ex"?.4:1;$("#tipo").disabled=st.v==="ex";$("#c-cont").style.opacity=st.v==="ex"?.45:1;
+  const ct=OUT.res.contingencia.find(r=>r.reduccion===st.red+" %");
+  $("#n-red").textContent=st.v==="ex"?"La contingencia cambia el PM2.5 horario, no el % de días ya observados.":st.pl==="opt"?`Plan óptimo con presupuesto ${st.B}: anillos azules = estaciones con reducción.`:st.pl==="mio"?"Tu plan del optimizador: anillos azules = estaciones con reducción.":st.red&&ct?`En el experimento B6, −${st.red} % en todas las zonas deja ${nf1(ct.dias_excedencia_esperados)} días esperados (vs. ${nf1(OUT.res.contingencia[0].dias_excedencia_esperados)} sin medida).`:"Reduce el PM2.5 sobre el fondo en horas pico (6–20 h) de días laborales.";
+  $("#ps").value=st.ps;$("#o-ps").textContent=nf2(st.ps);$("#wm").value=st.wm;$("#o-wm").textContent=st.wm;$("#wf").value=st.wf;$("#o-wf").textContent=st.wf;$("#k-p").textContent=nf2(st.ps);
+  $("#bud").value=st.B;$("#o-bud").textContent=st.B;
+  $("#selchip").hidden=!st.sel;$("#k-sel-no").hidden=!!st.sel;if(st.sel)$("#seltxt").textContent=nombreSel();
+  $("#k-vista").textContent=st.v==="pm"?`${TIPOS[st.t]} · ${MESES[st.m]} · ${hh(st.h)}`:`% días > 37 · ${MESES[st.m]}`}
+function cambioMapa(soloMapa){sincroniza();dibujaMapa();if(!soloMapa){dibujaPerfil();dibujaHuella()}escribeHash()}
+function cambioUmbral(){sincroniza();dibujaAlertas();dibujaCal();dibujaFan();escribeHash()}
+function cambioPlan(){sincroniza();dibujaOpt();if(st.pl!=="no")cambioMapa();else escribeHash()}
+function selecciona(s){const k=x=>x?(x.t==="m"?"m"+x.k:"e"+x.cod):"";st.sel=k(s)===k(st.sel)?null:s;
+  if(st.sel&&st.sel.t==="e"&&FAN[String(st.sel.cod)]&&st.fe!==String(st.sel.cod)){st.fe=String(st.sel.cod);st.fd=0;dibujaFan()}
+  cambioMapa()}
+$$("[data-v]").forEach(b=>b.onclick=()=>{st.v=b.dataset.v;cambioMapa()});$$("[data-r]").forEach(b=>b.onclick=()=>{st.r=b.dataset.r;cambioMapa()});
+$("#base").onchange=e=>{st.b=e.target.value;sincroniza();reiniciaMapa()};$("#op").oninput=e=>{st.op=+e.target.value;cambioMapa(true)};
+$("#mes").onchange=e=>{st.m=+e.target.value;cambioMapa()};$("#tipo").onchange=e=>{st.t=+e.target.value;cambioMapa()};$("#hora").oninput=e=>{st.h=+e.target.value;cambioMapa()};
+$("#red").oninput=e=>{st.red=+e.target.value;cambioMapa()};$("#plan").onchange=e=>{st.pl=e.target.value;if(st.pl!=="no")st.red=0;cambioMapa()};
+$("#quita-sel").onclick=()=>{st.sel=null;cambioMapa()};
+$("#encuadre").onclick=()=>{VIEW={center:{...CENTRO},zoom:zoomEncuadre()};Plotly.relayout(gdM,{"mapbox.center":VIEW.center,"mapbox.zoom":VIEW.zoom})};
+$("#ps").oninput=e=>{st.ps=+e.target.value;cambioUmbral()};$("#wm").oninput=e=>{st.wm=+e.target.value;cambioUmbral()};$("#wf").oninput=e=>{st.wf=+e.target.value;cambioUmbral()};
+$("#ps-cuaderno").onclick=()=>{st.ps=PSTAR0;st.wm=5;st.wf=1;cambioUmbral()};
+$("#bud").oninput=e=>{st.B=+e.target.value;cambioPlan()};
+let animD=null,animA=null;
+function para(){clearInterval(animD);clearInterval(animA);animD=animA=null;$("#play-dia").textContent="▶ Recorrer el día";$("#play-anio").textContent="▶ Recorrer el año"}
+$("#play-dia").onclick=()=>{if(animD){para();return}para();if(st.v==="ex"){st.v="pm"}$("#play-dia").textContent="⏸ Pausar";animD=setInterval(()=>{st.h=(st.h+1)%24;cambioMapa()},700)};
+$("#play-anio").onclick=()=>{if(animA){para();return}para();$("#play-anio").textContent="⏸ Pausar";animA=setInterval(()=>{st.m=st.m%12+1;cambioMapa()},1100)};
+$("#compartir").onclick=async()=>{clearTimeout(tHash);escribeHash();await new Promise(r=>setTimeout(r,150));const b=$("#compartir"),t=b.textContent;
+  try{await navigator.clipboard.writeText(location.href);b.textContent="Enlace copiado"}catch(e){const i=document.createElement("input");i.value=location.href;document.body.appendChild(i);i.select();document.execCommand("copy");i.remove();b.textContent="Enlace copiado"}
+  setTimeout(()=>b.textContent=t,1600)};
+function todo(){memo.clear();sincroniza();dibujaMapa();dibujaPerfil();dibujaHuella();dibujaFan();dibujaAlertas();dibujaCal();dibujaOpt();dibujaErr()}
+$("#tema").onclick=()=>{const r=document.documentElement;r.dataset.theme=oscuro()?"light":"dark";Plotly.purge(gdM);mapaListo=false;todo()};
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change",()=>{if(!document.documentElement.dataset.theme){Plotly.purge(gdM);mapaListo=false;todo()}});
+leeHash();todo();
+</script>
+</body>
+</html>
