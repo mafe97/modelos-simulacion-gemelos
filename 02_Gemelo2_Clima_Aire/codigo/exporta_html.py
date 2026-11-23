@@ -3,8 +3,9 @@ import json, sys
 import numpy as np, pandas as pd
 sys.path.insert(0, ".")
 from load_aire import leer_crudo, validar
+from rutas import ruta_dataset
 from clima_core import ModeloAire, serie_estacion, CORTE, LIMITE_24H, H
-DATA = "/home/claude/eda_analysis_dataset_kaggle/Dataset"; EST = [3, 12, 25, 28, 31, 38, 44, 48]
+DATA = ruta_dataset(); EST = [3, 12, 25, 28, 31, 38, 44, 48]
 d, _ = leer_crudo(DATA); c, _ = validar(d); al = pd.read_csv("bt_alertas.csv", parse_dates=["dia"]); te = al[al.test]
 q = lambda a: [round(float(v), 1) for v in np.percentile(a, [5, 25, 50, 75, 95], axis=0).T.reshape(-1)]
 fan = {}; modelos = {}

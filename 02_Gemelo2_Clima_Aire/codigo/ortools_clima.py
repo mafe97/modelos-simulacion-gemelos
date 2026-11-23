@@ -10,10 +10,11 @@ import json, sys, time
 import numpy as np, pandas as pd
 sys.path.insert(0, ".")
 from load_aire import leer_crudo, validar
+from rutas import ruta_dataset
 from clima_core import ModeloAire, serie_estacion, contingencia, CORTE, LIMITE_24H, H
 from ortools.sat.python import cp_model
 
-DATA = "/home/claude/eda_analysis_dataset_kaggle/Dataset"
+DATA = ruta_dataset()
 EST = [3, 12, 25, 28, 31, 38, 44, 48]; NIV = [0.0, 0.1, 0.2, 0.3]
 
 def tabla_esperados():

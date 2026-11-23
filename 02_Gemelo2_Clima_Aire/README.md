@@ -5,4 +5,4 @@
 - `resultados/`: JSON y CSV de resultados, datos del mapa y capa de municipios.
 - `figs_clima/`: figuras, incluido el mapa de calor (`b7`) y la frontera de OR-Tools (`b8`).
 - `web/gemelo_clima.html`: mapa de calor por zonas, pronóstico, alertas y optimizador; funciona sin conexión.
-- Necesita la carpeta `Dataset/` de SIATA para volver a ejecutar el notebook.
+- Necesita la carpeta `Dataset/` de SIATA para volver a ejecutar el notebook. Los scripts la buscan con `codigo/rutas.py`: primero en la variable de entorno `SIATA_DATASET` y luego en `Dataset/` o en el repositorio `eda_analysis_dataset_kaggle` clonado junto a este.

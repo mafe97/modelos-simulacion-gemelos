@@ -22,7 +22,7 @@ from pathlib import Path
 import numpy as np, pandas as pd, matplotlib.pyplot as plt
 from scipy import stats
 warnings.filterwarnings("ignore")
-for cand in ["Dataset", "../eda_analysis_dataset_kaggle/Dataset", "/home/claude/eda_analysis_dataset_kaggle/Dataset"]:
+for cand in ["Dataset", "../eda_analysis_dataset_kaggle/Dataset", "../../eda_analysis_dataset_kaggle/Dataset"]:
     if Path(cand).exists(): DATA_AIRE = cand; break
 FIG = Path("figs_clima"); FIG.mkdir(exist_ok=True)
 plt.rcParams.update({"figure.dpi": 110, "axes.grid": True, "grid.alpha": .3, "axes.spines.top": False, "axes.spines.right": False})

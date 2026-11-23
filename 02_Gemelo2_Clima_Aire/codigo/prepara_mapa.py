@@ -9,9 +9,10 @@ import numpy as np, pandas as pd, geopandas as gpd
 from shapely.geometry import Point
 from shapely.ops import unary_union
 sys.path.insert(0, "."); from load_aire import leer_crudo, validar
+from rutas import ruta_dataset
 from clima_core import FESTIVOS_2017
 
-DATA = "/home/claude/eda_analysis_dataset_kaggle/Dataset"
+DATA = ruta_dataset()
 MPIOS = ["MEDELLÍN", "BELLO", "BARBOSA", "ENVIGADO", "COPACABANA", "CALDAS", "ITAGÜÍ", "GIRARDOTA", "SABANETA", "LA ESTRELLA"]
 CRS_M = "EPSG:3116"            # MAGNA-SIRGAS / Colombia Bogotá (metros)
 

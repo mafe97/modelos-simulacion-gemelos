@@ -7,8 +7,9 @@ def _lee(f):
 
 def _limpia(s):
     s = re.sub(r'^sys\.path\.insert.*$', '', s, flags=re.M)
+    s = s.replace('from rutas import ruta_dataset\n', '')
     s = re.sub(r'^.*from (load_aire|clima_core) import.*$', '', s, flags=re.M)
-    s = s.replace('DATA = "/home/claude/eda_analysis_dataset_kaggle/Dataset"', 'DATA = DATA_AIRE')
+    s = s.replace('DATA = ruta_dataset()', 'DATA = DATA_AIRE')
     s = s.replace('/tmp/mpio.geojson', 'mpio.geojson')
     return s
 
