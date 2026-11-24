@@ -14,7 +14,7 @@ const HERO: Record<string, [string, string, string]> = {
   "/comparacion": ["Comparación", "Siete reglas, 1.000 semanas pareadas", "Percentiles, histogramas y diferencias frente a FIFO con intervalo de confianza del 95 %."],
   "/tablero": ["Tablero de decisión", "Qué regla usar y qué riesgo se asume", "Indicadores del estado actual, metas editables y una recomendación respaldada por la evidencia."],
   "/guia": ["Guía", "Guía, validación y glosario", "Todo lo necesario para entender, sustentar y reproducir el gemelo."],
-  "/acerca": ["Acerca de", "El equipo detrás de Cuadriga", "Quiénes lo construyen y qué hace cada quien (los perfiles son ficticios)."],
+  "/acerca": ["Acerca de", "El equipo detrás de Cuadriga", "Quiénes lo construyen y qué hace cada quien."],
   "/contacto": ["Contáctenos", "Hablemos de su operación", "Cuéntenos su caso y le mostramos cómo Cuadriga puede reducir los incumplimientos ANS de sus cuadrillas."],
   "/historial": ["Historial", "Lo que la plataforma ha guardado", "Corridas, validaciones, decisiones y notas, almacenadas en PostgreSQL."],
 };

@@ -15,7 +15,7 @@ export function Muneco({ a, nombre, size = 140 }: { a: Avatar; nombre: string; s
 export function Acerca() {
   return (
     <>
-      <Panel title="El equipo" tag={<span className="pill warn">Perfiles ficticios</span>}>
+      <Panel title="El equipo">
         <ul className="grid gap-5 md:grid-cols-3">
           {EQUIPO.map(p => (
             <li key={p.id} className="flex flex-col rounded-2xl border border-rule bg-panel p-5 shadow-sm">
