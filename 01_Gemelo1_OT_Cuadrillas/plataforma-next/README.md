@@ -1,11 +1,14 @@
 # Cuadriga · Next.js + Tailwind CSS + PostgreSQL
 
 Gemelo digital de la programación de cuadrillas para órdenes de trabajo (Modelos y Simulación).
-Seis secciones, en español y con tema claro/oscuro: **Demo** (operación, gemelo, experimentos y **rutas entre OT y turnos**), **Comparación** (estadística y gráficos),
+Siete secciones, en español y con tema claro/oscuro: **Demo** (operación, gemelo, experimentos y **rutas entre OT y turnos**), **Ciudad en vivo** (la jornada como ciudad isométrica), **Comparación** (estadística y gráficos),
 **Tablero de decisión**, **Guía** (uso paso a paso, validación y glosario), **Historial** (lo guardado en la base) y **Contáctenos**.
 
 ### Rutas entre OT y turnos (Demo → D)
 Para cada cuadrilla y día muestra la secuencia de OT que recorrió (hora de llegada, municipio, traslado, km, servicio, salida, estado) y su turno: sale a las 06:30, los primeros 540 min son la jornada nominal y lo posterior es hora extra. Sale del registro de visitas del motor (`lib/engine.ts`); la lógica está en `lib/rutas.ts` y la pantalla en `components/rutas.tsx`. Son las rutas que resultan del despacho, no un ruteo optimizado. Prueba: `npm test`.
+
+### Ciudad en vivo (`/ciudad`, en el menú Demo)
+La misma operación animada sobre un plano isométrico dibujado en canvas: cada **distrito** es una subzona con su **base**, cada **edificio con letrero** es un municipio con OT (más lejos de la base cuanto mayor su desplazamiento base) y cada **camioneta** es una cuadrilla del color de su especialidad, con dos operarios. «Simular el día» avanza la misma realidad del Demo (con su regla y su jornada) y reproduce el registro de visitas del motor: salida a las 06:30, traslado por las calles, servicio, visitas fallidas, apoyos entre subzonas y horas extra. Los marcadores muestran las OT pendientes por municipio con su urgencia; al hacer clic en una camioneta, un edificio o una base se ve su ruta, sus OT o sus cuadrillas, y la bitácora narra la jornada. Son ilustrativos el plano, el trazado por las calles, el regreso a la base, la hora de aparición de las OT nuevas y el tráfico de fondo. Plano y línea de tiempo en `lib/ciudad.ts` (módulo plano, probado con `npm test`), dibujo en `components/ciudad-dibujo.ts` y pantalla en `components/ciudad.tsx`.
 
 ## Arquitectura
 

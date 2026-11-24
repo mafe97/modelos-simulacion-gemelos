@@ -38,6 +38,7 @@ El Taller Final pide construir **gemelos digitales** (sistema identificado + dat
 | Optimización con Google OR-Tools (contingencia) | notebook 02, sección B8 · `codigo/ortools_clima.py` · `resultados/ortools_clima.json` |
 | Teoría del caos (Lorenz, mapa logístico, efecto mariposa) | `03_Teoria_del_Caos/` (el código está en el notebook 01, parte C) |
 | Gemelo 1: rutas entre OT y turnos (secuencia de OT por cuadrilla, turno de 06:30 y horas extra) | `01_.../plataforma-next/` · Demo → D. Rutas y turnos · informe 5.8 |
+| Gemelo 1: Ciudad en vivo (la jornada animada como ciudad isométrica: camionetas, OT, edificios y operarios) | `01_.../plataforma-next/` · Demo → Ciudad en vivo (`/ciudad`) |
 | Informe, bitácora y sustentación | `00_Informe_y_Gestion/` |
 | Gemelo interactivo / plataforma web | `01_.../web/`, `01_.../plataforma-next/`, `02_.../web/` y `docs/` (GitHub Pages) |
 
