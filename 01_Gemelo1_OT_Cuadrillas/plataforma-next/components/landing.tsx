@@ -18,6 +18,7 @@ const SECCIONES = [
   ["/comparacion", "Comparación", "Siete reglas sobre 1.000 semanas pareadas, con percentiles, histogramas e IC 95 %.", "▦"],
   ["/tablero", "Tablero de decisión", "Una recomendación clara con su evidencia: qué regla usar y qué riesgo se asume.", "◎"],
   ["/guia", "Guía", "Guía, validación con datos 2026 y glosario.", "❡"],
+  ["/acerca", "Acerca de", "El equipo de Cuadriga, con sus perfiles y roles.", "☺"],
   ["#contacto", "Contáctenos", "Cuéntenos su caso y agende una conversación sobre su operación.", "✉"],
 ] as const;
 
