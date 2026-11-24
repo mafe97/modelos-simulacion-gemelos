@@ -5,7 +5,7 @@ No vuelve a correr el gemelo: inserta en codigo/plantilla_gemelo_clima.html los 
   resultados/html_data.json                    abanicos, alertas, métricas y OR-Tools (exporta_html.py)
   resultados/valle_aburra_municipios.geojson   municipios recortados y simplificados (EPSG:3116)
 y agrega la geometría en longitud/latitud (pyproj) para dibujar el mapa de calor sobre el mapa de calles.
-Plotly va en web/vendor/ (y se copia a docs/vendor/), así que la página abre sin servidor.
+Plotly y Apache ECharts van en web/vendor/ (y se copia a docs/vendor/), así que la página abre sin servidor.
 
     python codigo/genera_web.py          # desde 02_Gemelo2_Clima_Aire/ o desde cualquier carpeta
 """
@@ -85,6 +85,9 @@ def main() -> None:
     DOCS.joinpath("vendor").mkdir(parents=True, exist_ok=True)
     (DOCS / "index.html").write_text(html, encoding="utf-8")
     shutil.copy2(plotly, DOCS / "vendor" / "plotly.min.js")
+    echarts = WEB / "vendor" / "echarts.min.js"
+    assert echarts.exists(), f"falta {echarts}"
+    shutil.copy2(echarts, DOCS / "vendor" / "echarts.min.js")
     (DOCS / ".nojekyll").touch()
     print(f"web/gemelo_clima.html y docs/index.html: {len(html.encode()) / 1024:.0f} KB · "
           f"error de la transformación afín: {geo['error_afin_m']} m")
