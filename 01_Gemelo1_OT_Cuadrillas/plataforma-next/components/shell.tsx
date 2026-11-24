@@ -6,10 +6,11 @@ import { useSim } from "@/lib/store";
 import { RN } from "@/lib/fmt";
 import { Logo } from "@/components/logo";
 
-const DEMO = [["/demo", "Abrir demo", "Opere el gemelo día a día"], ["/comparacion", "Comparación", "Siete reglas, 1.000 semanas"], ["/tablero", "Tablero de decisión", "Qué regla usar y con qué riesgo"], ["/historial", "Historial", "Corridas, decisiones y notas"]] as const;
+const DEMO = [["/demo", "Abrir demo", "Opere el gemelo día a día"], ["/ciudad", "Ciudad en vivo", "La jornada como una ciudad isométrica"], ["/comparacion", "Comparación", "Siete reglas, 1.000 semanas"], ["/tablero", "Tablero de decisión", "Qué regla usar y con qué riesgo"], ["/historial", "Historial", "Corridas, decisiones y notas"]] as const;
 const LINKS = [["/contacto", "Contáctenos"], ["/guia", "Guía"]] as const;
 const HERO: Record<string, [string, string, string]> = {
   "/demo": ["Demo", "Opere el gemelo día a día", "Avance la operación, sincronice la copia y deje que el gemelo compare reglas de programación sobre los mismos futuros posibles."],
+  "/ciudad": ["Ciudad en vivo", "La jornada de las cuadrillas, como una ciudad", "Camionetas, OT, edificios y operarios sobre un plano isométrico, movidos por el mismo motor del Demo."],
   "/comparacion": ["Comparación", "Siete reglas, 1.000 semanas pareadas", "Percentiles, histogramas y diferencias frente a FIFO con intervalo de confianza del 95 %."],
   "/tablero": ["Tablero de decisión", "Qué regla usar y qué riesgo se asume", "Indicadores del estado actual, metas editables y una recomendación respaldada por la evidencia."],
   "/guia": ["Guía", "Guía, validación y glosario", "Todo lo necesario para entender, sustentar y reproducir el gemelo."],

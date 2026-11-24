@@ -4,7 +4,10 @@ import { createEngine, mkRng, type Engine, type OT, type Opt, type Crews, type A
 import { RULES, RN, RS, fmt, mean, qtl } from "./fmt";
 
 export type Cyc = "obs" | "sync" | "exp" | "dec" | "eval";
-export interface Reality { seed: number; dia: number; ots: OT[]; hist: { dia: number; deuda: number; ab: number; ven: number; rule: string }[]; rule: string; tarde: number; term: number; costo: number; lastLog: any[]; lastDisp: boolean[]; lastM: any; lastRes: any; lastCr?: Crews }
+export interface Reality { seed: number; dia: number; ots: OT[]; hist: { dia: number; deuda: number; ab: number; ven: number; rule: string }[]; rule: string; tarde: number; term: number; costo: number; lastLog: any[]; lastDisp: boolean[]; lastM: any; lastRes: any; lastCr?: Crews;
+  /** OT abiertas al empezar el último día y las que llegaron durante él (las usa la Ciudad en vivo para animar la jornada). */
+  lastAntes?: OtRef[]; lastNuevas?: OtRef[] }
+export interface OtRef { id: number; i: number; dl: number }
 export interface Val { n: number; dia0: number; H: number; label: string; pred: number; lo: number; hi: number; obs: number; err: number; dentro: boolean }
 export const DEF_PARAMS = { jor: 540, disp: 96, lleg: 100, xcr: 0, th: 2, wd: 1, ayuda: true, hor: 3, reps: 20, lN: 40, auto: false };
 export const DEF_META = { meta: 12, tope: 245, wc: 60, wk: 30, wt: 10 };
@@ -35,7 +38,9 @@ export class Sim {
   setRule(r: string) { this.R.rule = r; this.TR = null; this.bit(`Día ${this.R.dia} · cambio manual de regla: ${RN[r]} (sin pasar por el gemelo).`); this.emit() }
 
   avanzarDia() {
-    const R = this.R, op = this.opts(); R.ots = R.ots.concat(this.E.llegadas(R.seed, R.dia, op.fl).map(o => this.stamp(o)));
+    const R = this.R, op = this.opts(), ref = (o: OT): OtRef => ({ id: o.id!, i: o.i, dl: o.dl });
+    const antes = R.ots.filter(o => !o.done).map(ref), nuevas = this.E.llegadas(R.seed, R.dia, op.fl).map(o => this.stamp(o));
+    R.ots = R.ots.concat(nuevas); R.lastAntes = antes; R.lastNuevas = nuevas.map(ref);
     const { m, log, disp } = this.E.simDia(R.ots, R.rule, R.dia, R.seed, op);
     R.tarde += m.tarde; R.term += m.term; R.costo += m.costo; R.lastLog = log; R.lastDisp = disp; R.lastM = m; R.lastCr = op.cr;
     const dia = R.dia; R.dia++; R.ots = R.ots.filter(o => !o.done || o.dd >= R.dia - 1);
@@ -57,6 +62,11 @@ export class Sim {
       await new Promise<void>(r => { this.animDone = r; setTimeout(() => { if (this.animDone === r) this.finAnim() }, 6000) });
     }
     this.busy = false; this.emit();
+  }
+  /** Avanza un día sin la animación del Gantt: la Ciudad en vivo anima la jornada a su propio ritmo. */
+  avanzarCiudad() {
+    if (this.busy) return null;
+    const res = this.avanzarDia(); if (this.params.auto) this.sincronizar(true); this.cyc = "obs"; this.emit(); return res;
   }
   finAnim() { const f = this.animDone; this.animDone = null; f && f() }
 
