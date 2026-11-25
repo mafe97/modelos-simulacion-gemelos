@@ -1,6 +1,8 @@
 {
   "name": "cuadriga",
   "version": "0.1.0",
+  "author": "María Fernanda Holguín",
+  "license": "MIT",
   "private": true,
   "scripts": {
     "dev": "next dev",

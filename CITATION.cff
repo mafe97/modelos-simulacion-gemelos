@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: "Si usa este software, cítelo con estos datos."
+title: "Gemelos digitales: cuadrillas de OT y calidad del aire (Cuadriga)"
+type: software
+authors:
+  - family-names: "Holguín"
+    given-names: "María Fernanda"
+repository-code: "https://github.com/mafe97/modelos-simulacion-gemelos"
+url: "https://mafe97.github.io/gemelo-clima/"
+license: MIT
+abstract: "Código de dos gemelos digitales (programación de cuadrillas de órdenes de trabajo y calidad del aire en el Valle de Aburrá), un estudio de teoría del caos y la plataforma web Cuadriga."
+keywords:
+  - gemelo digital
+  - simulación de Montecarlo
+  - programación de cuadrillas
+  - Google OR-Tools
+  - calidad del aire
