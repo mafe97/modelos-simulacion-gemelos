@@ -2,6 +2,7 @@
 import { createContext, useContext, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { createEngine, mkRng, type Engine, type OT, type Opt, type Crews, type Alt } from "./engine";
 import { RULES, RN, RS, fmt, mean, qtl } from "./fmt";
+import type { EntradaCatalogo } from "./ot-csv";
 
 export type Cyc = "obs" | "sync" | "exp" | "dec" | "eval";
 export interface Reality { seed: number; dia: number; ots: OT[]; hist: { dia: number; deuda: number; ab: number; ven: number; rule: string }[]; rule: string; tarde: number; term: number; costo: number; lastLog: any[]; lastDisp: boolean[]; lastM: any; lastRes: any; lastCr?: Crews;
@@ -17,8 +18,10 @@ export class Sim {
   params = { ...DEF_PARAMS }; metas = { ...DEF_META };
   R!: Reality; G: { copia: OT[] | null; dia: number | null; res: any; reglas: any } = { copia: null, dia: null, res: null, reglas: null };
   TR: any = null; VAL: Val[] = []; SRC: "est" | "viv" = "est"; log: string[] = []; busy = false; cyc: Cyc = "obs";
+  /** OT cargadas por CSV: ids ya inyectados en esta realidad, índice de cada una en el catálogo y las que están a la espera. */
+  inyectadas = new Set<string>(); poolCarg = new Map<string, number>(); pendCarg = 0; totalCarg = 0; autoCarg = false;
   prog = 0; animRes: any = null; private animDone: (() => void) | null = null; uid = 0; private crewCache = new Map<number, Crews>();
-  constructor(D: any) { this.D = D; this.E = createEngine(D); this.nuevaRealidad(42) }
+  constructor(D: any) { this.D = D; this.E = createEngine(D); this.poolCarg = new Map(Object.entries<number>(D.cargadas ?? {})); this.nuevaRealidad(42) }
   sub = (f: () => void) => { this.ls.add(f); return () => { this.ls.delete(f) } };
   snap = () => this.v;
   emit() { this.v++; this.ls.forEach(f => f()) }
@@ -32,10 +35,32 @@ export class Sim {
 
   nuevaRealidad(seed: number) {
     this.R = { seed, dia: 0, ots: this.E.llegadas(seed, -1, 1).map(o => this.stamp({ ...o, rel: -1, av: 0 })), hist: [], rule: "FIFO", tarde: 0, term: 0, costo: 0, lastLog: [], lastDisp: [], lastM: null, lastRes: null };
-    this.G = { copia: null, dia: null, res: null, reglas: null }; this.TR = null; this.log = []; this.bit(`Día 0 · nueva realidad (semilla ${seed}); regla FIFO.`); this.cyc = "obs"; this.animRes = null; this.emit();
+    this.G = { copia: null, dia: null, res: null, reglas: null }; this.TR = null; this.log = []; this.inyectadas.clear(); this.bit(`Día 0 · nueva realidad (semilla ${seed}); regla FIFO.`); this.cyc = "obs"; this.animRes = null; this.emit();
   }
   reiniciar() { this.nuevaRealidad(this.R.seed) } otraRealidad() { this.nuevaRealidad(this.R.seed + 1) }
   setRule(r: string) { this.R.rule = r; this.TR = null; this.bit(`Día ${this.R.dia} · cambio manual de regla: ${RN[r]} (sin pasar por el gemelo).`); this.emit() }
+
+  /** Consulta cuántas OT cargadas por CSV están esperando entrar a la operación de esta realidad. */
+  async revisarCargadas(): Promise<EntradaCatalogo[]> {
+    const j = await fetch("/api/ot/pendientes", { cache: "no-store" }).then(r => r.json()), e: EntradaCatalogo[] = j.entradas ?? [];
+    this.totalCarg = e.length; this.pendCarg = e.filter(x => !this.inyectadas.has(x.id_ot)).length; this.emit(); return e;
+  }
+  /** Mete al backlog actual las OT cargadas por CSV que aún no están: nacen abiertas y se despachan desde el día en curso. */
+  async inyectarCargadas(): Promise<number> {
+    const R = this.R, P = this.E.P, D = this.D; let n = 0;
+    for (const e of await this.revisarCargadas()) {
+      if (this.inyectadas.has(e.id_ot)) continue;
+      let i: number = this.poolCarg.get(e.id_ot) ?? -1;
+      if (i < 0 || i >= P.tg.length) { // aún no está en el catálogo de esta sesión: se agrega (y las llegadas simuladas también la muestrean)
+        let m = D.mun.indexOf(e.municipio); if (m < 0) { m = D.mun.length; D.mun.push(e.municipio) }
+        i = P.tg.length; this.poolCarg.set(e.id_ot, i);
+        P.esp.push(e.esp); P.sub.push(e.sub); P.tg.push(e.tg); P.de.push(e.de); P.mu.push(e.mu); P.sd.push(e.sd); P.vel.push(e.vel); P.dr.push(e.dr); P.ro.push(e.ro); P.pr.push(e.pr); P.mun.push(m);
+      }
+      R.ots.push(this.stamp(this.E.nuevaOT(i, R.dia, R.seed))); this.inyectadas.add(e.id_ot); n++;
+    }
+    if (n) this.bit(`Día ${R.dia} · ${n} OT cargadas por CSV entran a la operación.`);
+    this.pendCarg = 0; this.emit(); return n;
+  }
 
   avanzarDia() {
     const R = this.R, op = this.opts(), ref = (o: OT): OtRef => ({ id: o.id!, i: o.i, dl: o.dl });

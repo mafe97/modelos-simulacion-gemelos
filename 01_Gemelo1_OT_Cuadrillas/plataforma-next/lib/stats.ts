@@ -1,3 +1,4 @@
+import { entradasCargadas } from "./ot-db";
 import { q } from "./db";
 
 export const REGLAS = ["FIFO", "ALEATORIA", "VENCIMIENTO", "MENOR_DURACION", "MENOR_HOLGURA", "DIFUSA", "OPTIMIZADA"] as const;
@@ -83,5 +84,13 @@ export async function twinData() {
     pool.esp.push(r.especialidad); pool.sub.push(r.subzona); pool.tg.push(r.tg); pool.de.push(r.de); pool.mu.push(r.mu); pool.sd.push(r.sd);
     pool.vel.push(r.vel); pool.dr.push(r.dr); pool.ro.push(r.ro); pool.pr.push(r.prioridad); pool.mun.push(mi.get(r.municipio)!);
   }
-  return { ...D, pool, mun, crew_id: cua.map(c => c.id), crew_esp: cua.map(c => c.especialidad), crew_sub: cua.map(c => c.subzona), crew_h: cua.map(c => c.tarifa_hora), crew_km: cua.map(c => c.tarifa_km) } as any;
+  // OT cargadas por CSV (sección «Cargar OT»): se suman al catálogo base, así las llegadas simuladas también las muestrean.
+  const cargadas: Record<string, number> = {};
+  for (const e of await entradasCargadas().catch(() => [])) {
+    if (!mi.has(e.municipio)) { mi.set(e.municipio, mun.length); mun.push(e.municipio) }
+    cargadas[e.id_ot] = pool.tg.length;
+    pool.esp.push(e.esp); pool.sub.push(e.sub); pool.tg.push(e.tg); pool.de.push(e.de); pool.mu.push(e.mu); pool.sd.push(e.sd);
+    pool.vel.push(e.vel); pool.dr.push(e.dr); pool.ro.push(e.ro); pool.pr.push(e.pr); pool.mun.push(mi.get(e.municipio)!);
+  }
+  return { ...D, pool, mun, cargadas, crew_id: cua.map(c => c.id), crew_esp: cua.map(c => c.especialidad), crew_sub: cua.map(c => c.subzona), crew_h: cua.map(c => c.tarifa_hora), crew_km: cua.map(c => c.tarifa_km) } as any;
 }

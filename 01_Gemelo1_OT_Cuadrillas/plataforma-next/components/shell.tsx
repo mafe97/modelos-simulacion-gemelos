@@ -7,7 +7,7 @@ import { RN } from "@/lib/fmt";
 import { Logo } from "@/components/logo";
 
 const DEMO = [["/demo", "Abrir demo", "Opere el gemelo día a día"], ["/comparacion", "Comparación", "Siete reglas, 1.000 semanas"], ["/tablero", "Tablero de decisión", "Qué regla usar y con qué riesgo"], ["/historial", "Historial", "Corridas, decisiones y notas"]] as const;
-const LINKS = [["/ciudad", "Simulador"], ["/acerca", "Acerca de"], ["/contacto", "Contáctenos"], ["/guia", "Guía"]] as const;
+const LINKS = [["/cargar", "Cargar OT"], ["/ciudad", "Simulador"], ["/acerca", "Acerca de"], ["/contacto", "Contáctenos"], ["/guia", "Guía"]] as const;
 const HERO: Record<string, [string, string, string]> = {
   "/demo": ["Demo", "Opere el gemelo día a día", "Avance la operación, sincronice la copia y deje que el gemelo compare reglas de programación sobre los mismos futuros posibles."],
   "/ciudad": ["Simulador", "La jornada de las cuadrillas, como una ciudad", "Camionetas, OT, edificios y operarios sobre un plano isométrico, movidos por el mismo motor del Demo."],
@@ -16,6 +16,7 @@ const HERO: Record<string, [string, string, string]> = {
   "/guia": ["Guía", "Guía, validación y glosario", "Todo lo necesario para entender, sustentar y reproducir el gemelo."],
   "/acerca": ["Acerca de", "El equipo detrás de Cuadriga", "Quiénes lo construyen y qué hace cada quien."],
   "/contacto": ["Contáctenos", "Hablemos de su operación", "Cuéntenos su caso y le mostramos cómo Cuadriga puede reducir los incumplimientos ANS de sus cuadrillas."],
+  "/cargar": ["Cargar OT", "Alimente el gemelo con sus propias órdenes de trabajo", "Suba un CSV con el formato del taller, revíselo antes de enviarlo y vea cómo entra a la operación de la Demo."],
   "/historial": ["Historial", "Lo que la plataforma ha guardado", "Corridas, validaciones, decisiones y notas, almacenadas en PostgreSQL."],
 };
 const THEMES = ["sistema", "claro", "oscuro"] as const;

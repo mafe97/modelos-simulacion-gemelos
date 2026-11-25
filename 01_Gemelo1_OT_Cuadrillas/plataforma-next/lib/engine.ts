@@ -22,13 +22,15 @@ export function mkRng(...seed: number[]) {
 }
 
 export function createEngine(D: Twin) {
-  const P = D.pool, NPOOL = P.tg.length, NESP = D.esps.length;
+  const P = D.pool, NESP = D.esps.length;
+  /** Tamaño del catálogo: crece cuando la sección «Cargar OT» suma OT en vivo, por eso no se fija al crear el motor. */
+  const npool = () => P.tg.length;
 
   function buildCrews(extra: number): Crews {
     const esp = D.crew_esp.slice(), sub = D.crew_sub.slice(), h = D.crew_h.slice(), km = D.crew_km.slice(), id = D.crew_id.slice();
     if (extra > 0) {
       const dem: Record<string, number> = {}, cnt: Record<string, number> = {};
-      for (let i = 0; i < NPOOL; i++) { const k = P.esp[i] + "," + P.sub[i]; dem[k] = (dem[k] || 0) + P.tg[i] + P.de[i] }
+      for (let i = 0, n = npool(); i < n; i++) { const k = P.esp[i] + "," + P.sub[i]; dem[k] = (dem[k] || 0) + P.tg[i] + P.de[i] }
       for (let k = 0; k < esp.length; k++) { const c = esp[k] + "," + sub[k]; cnt[c] = (cnt[c] || 0) + 1 }
       for (let n = 0; n < extra; n++) {
         let best = "", br = -1; for (const c in dem) { const r = dem[c] / (cnt[c] || 0.5); if (r > br) { br = r; best = c } }
@@ -42,8 +44,13 @@ export function createEngine(D: Twin) {
   function llegadas(seed: number, dia: number, fl: number): OT[] {
     const r = mkRng(seed, 7, dia + 1000), lun = (dia % 5 === 0) && dia >= 0, mu = (lun ? D.lam_lunes : D.lam_otro) * fl, k = D.nb_r;
     const n = r.pois(r.g(k) * mu / k), out: OT[] = [];
-    for (let j = 0; j < n; j++) { const i = r.int(NPOOL); const o: any = { i, rel: dia, rec: dia - P.ro[i], dl: dia + P.dr[i], done: false, dd: -999, att: 0, av: dia + 1 }; ruido(o, r); out.push(o) }
+    for (let j = 0; j < n; j++) { const i = r.int(npool()); const o: any = { i, rel: dia, rec: dia - P.ro[i], dl: dia + P.dr[i], done: false, dd: -999, att: 0, av: dia + 1 }; ruido(o, r); out.push(o) }
     return out;
+  }
+  /** OT concreta (por ejemplo, una cargada por CSV) con su propio ruido: nace abierta el día `dia - 1` y se despacha desde `dia`. */
+  function nuevaOT(i: number, dia: number, seed: number): OT {
+    const r = mkRng(seed, 55, i), o: any = { i, rel: dia - 1, rec: dia - P.ro[i], dl: dia + P.dr[i], done: false, dd: -999, att: 0, av: dia };
+    ruido(o, r); return o as OT;
   }
   const urg = (p: number, d: number) => { d = Math.max(-5, Math.min(15, Math.round(d))); return D.urg[p + "," + d] ?? 50 };
   function clave(rule: string, o: OT, dia: number, ed: number, et: number, cfg: Cfg): number {
@@ -115,7 +122,7 @@ export function createEngine(D: Twin) {
     if (kind === "reglas") { const cr = buildCrews(base0); return RULES.map(r => mk({ key: r, label: RN[r], rule: r, extra: base0, cr })) }
     return [0, 5, 10, 20].map(n => mk({ key: "x" + n, label: n ? `${RS[ruleActual]} con +${n} cuadrillas` : `${RS[ruleActual]} sin cuadrillas nuevas`, rule: ruleActual, extra: base0 + n, cr: buildCrews(base0 + n) }));
   }
-  return { P, buildCrews, llegadas, simDia, estado, semana, experimento, cerrarExperimento, nuevasAlternativas, qtl };
+  return { P, buildCrews, llegadas, nuevaOT, simDia, estado, semana, experimento, cerrarExperimento, nuevasAlternativas, qtl };
 }
 export type Engine = ReturnType<typeof createEngine>;
 export type Alt = ReturnType<Engine["nuevasAlternativas"]>[number];

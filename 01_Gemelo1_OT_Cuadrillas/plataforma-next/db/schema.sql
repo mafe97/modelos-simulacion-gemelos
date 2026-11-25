@@ -63,3 +63,19 @@ CREATE TABLE IF NOT EXISTS contactos (
   id serial PRIMARY KEY, creada timestamptz DEFAULT now(),
   nombre text NOT NULL, correo text NOT NULL, organizacion text, mensaje text NOT NULL
 );
+
+-- OT que el usuario sube por CSV en la sección «Cargar OT». No se borran al recargar los datos (no están en el DROP de arriba).
+-- Mismo DDL que lib/ot-db.ts (las rutas /api/ot lo ejecutan solas si las tablas faltan).
+CREATE TABLE IF NOT EXISTS ot_lotes (
+  id serial PRIMARY KEY, creado timestamptz DEFAULT now(), archivo text NOT NULL,
+  leidas int NOT NULL, nuevas int NOT NULL, omitidas int NOT NULL, aptas int NOT NULL
+);
+CREATE TABLE IF NOT EXISTS ot_cargadas (
+  id_ot text PRIMARY KEY, lote int NOT NULL REFERENCES ot_lotes(id) ON DELETE CASCADE, cargada timestamptz DEFAULT now(),
+  fecha_hora_recibo timestamp NOT NULL, producto text, tipo_trabajo text, actividad text, municipio text NOT NULL, subzona text NOT NULL,
+  tipo_direccion text NOT NULL, especialidad_requerida text NOT NULL, dias_ans_pactados smallint NOT NULL, fecha_limite_ans_vigente timestamp,
+  ans_reprogramado smallint NOT NULL DEFAULT 0, viabilidad_inicial text NOT NULL, complejidad_sintetica text NOT NULL, tiempo_target_min smallint NOT NULL,
+  fecha_programacion date NOT NULL, dias_restantes_ans smallint NOT NULL, estado_ans_programacion text, prioridad_proxy_0_100 smallint NOT NULL,
+  apta_programacion smallint NOT NULL, anio_programacion smallint
+);
+CREATE INDEX IF NOT EXISTS ot_cargadas_lote ON ot_cargadas (lote);

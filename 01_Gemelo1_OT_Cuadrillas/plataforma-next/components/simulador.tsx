@@ -1,5 +1,6 @@
 "use client";
-import { useState } from "react";
+import Link from "next/link";
+import { useEffect, useState } from "react";
 import { useSim, type Cyc } from "@/lib/store";
 import { RULES, RN, RS, fmt, tc } from "@/lib/fmt";
 import { Panel, Note, H3, Controls, Wrap, Slider, Select, Check, Tile, Prog, Legend } from "./ui";
@@ -18,6 +19,11 @@ export function Simulador() {
   const { clock, label } = useAnimClock(s.animRes, () => s.finAnim());
   const st = s.E.estado(R.ots, R.dia), ant = s.antig, cr = s.crews(), G = s.G;
   const ok = !!(G.copia && ant === 0) && !s.busy, best = G.res ? G.res.alts.reduce((a: any, b: any) => a.dm <= b.dm ? a : b) : null;
+  /* OT cargadas por CSV: se consulta cada 8 s y, si «inyectar automáticamente» está activo, entran solas al backlog */
+  useEffect(() => {
+    const t = setInterval(() => { s.revisarCargadas().then(() => { if (s.autoCarg && s.pendCarg > 0 && !s.busy) s.inyectarCargadas() }).catch(() => {}) }, 8000);
+    s.revisarCargadas().catch(() => {}); return () => clearInterval(t);
+  }, [s]);
   const animating = !!s.animRes && s.busy && clock < 1e8;
 
   /* carga por subzona */
@@ -63,6 +69,12 @@ export function Simulador() {
               <button className="btn" disabled={s.busy} onClick={() => s.reiniciar()}>Reiniciar</button>
               <button className="btn" disabled={s.busy} onClick={() => s.otraRealidad()}>Nueva realidad</button>
               <Check label="sincronizar al cerrar cada día" checked={p.auto} onChange={v => s.set("auto", v)} />
+            </Controls>
+            <Controls>
+              <span className="text-xs text-muted">OT cargadas por CSV:</span>
+              <button className="btn" type="button" disabled={s.busy || !s.pendCarg} onClick={() => s.inyectarCargadas()}>Inyectar {s.pendCarg ? fmt(s.pendCarg) + " " : ""}pendiente{s.pendCarg === 1 ? "" : "s"} al backlog</button>
+              <Check label="inyectar automáticamente las nuevas" checked={s.autoCarg} onChange={v => { s.autoCarg = v; s.emit() }} />
+              <span className="text-xs text-muted">{fmt(s.totalCarg)} cargadas · <Link href="/cargar" className="underline hover:text-ink">cargar un CSV</Link></span>
             </Controls>
             <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
               <Tile l="OT abiertas" v={fmt(st.ab)} /><Tile l="Abiertas vencidas" v={fmt(st.ven)} alert /><Tile l="Terminadas hoy" v={R.lastM ? fmt(R.lastM.term) : "0"} /><Tile l="Terminadas tarde (acum.)" v={fmt(R.tarde)} />

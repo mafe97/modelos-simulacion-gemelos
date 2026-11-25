@@ -28,7 +28,7 @@ function escenaActual(s: Sim, city: Ciudad): Escena {
 
 export function CiudadEnVivo() {
   const s = useSim(), D = s.D, P = s.E.P, R = s.R;
-  const city = useMemo(() => crearCiudad(P, D.subz), [P, D]);
+  const city = useMemo(() => crearCiudad(P, D.subz), [P, D, P.tg.length]) // el catálogo crece si se inyectan OT cargadas por CSV;
   const SUBC: string[] = useMemo(() => D.subz.map(tc), [D]);
   const ESPS: string[] = useMemo(() => D.esps.map((e: string) => tc(e.replace(/_/g, " ")).replace("Medida Especial", "Medida especial")), [D]);
   const nombreSitio = useCallback((i: number) => { const S = city.sitios[i]; return S ? tc(D.mun[S.mun]) + (S.dup ? ` (${SUBC[S.sub]})` : "") : "" }, [city, D, SUBC]);

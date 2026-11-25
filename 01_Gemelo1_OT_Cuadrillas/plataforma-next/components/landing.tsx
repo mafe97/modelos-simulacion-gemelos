@@ -14,6 +14,7 @@ const PASOS = [
 
 const SECCIONES = [
   ["/demo", "Demo", "Avance la operación día a día, sincronice el gemelo y vea el despacho de las 40 cuadrillas.", "▶"],
+  ["/cargar", "Cargar OT", "Suba un CSV con sus órdenes de trabajo, revíselo antes de enviarlo y vea cómo entra a la operación de la demo.", "⇪"],
   ["/ciudad", "Ciudad en vivo", "La jornada como una ciudad isométrica: camionetas que salen de su base, recorren las calles y atienden OT.", "▚"],
   ["/comparacion", "Comparación", "Siete reglas sobre 1.000 semanas pareadas, con percentiles, histogramas e IC 95 %.", "▦"],
   ["/tablero", "Tablero de decisión", "Una recomendación clara con su evidencia: qué regla usar y qué riesgo se asume.", "◎"],
