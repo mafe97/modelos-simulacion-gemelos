@@ -1,7 +1,7 @@
 // Carga los CSV/JSON del taller en PostgreSQL. Uso: node db/seed.mjs
 import pg from "pg"; import fs from "fs"; import path from "path"; import { fileURLToPath } from "url";
 const here = path.dirname(fileURLToPath(import.meta.url)), root = path.join(here, "..");
-const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL || "postgres://gemelo:gemelo@localhost:5433/gemelo_ot" });
+const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL || "postgres://gemelo:gemelo@localhost:5438/gemelo_ot" });
 const csv = f => { const [h, ...l] = fs.readFileSync(path.join(root, "data", f), "utf8").trim().split(/\r?\n/); const k = h.split(","); return l.map(r => { const v = r.split(","); return Object.fromEntries(k.map((c, i) => [c, v[i]])) }) };
 const num = v => (v === "" || v == null ? null : Number(v));
 async function bulk(c, table, cols, rows, size = 500) {
