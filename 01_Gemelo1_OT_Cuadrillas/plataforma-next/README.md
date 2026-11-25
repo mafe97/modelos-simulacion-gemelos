@@ -34,7 +34,7 @@ La misma operación animada sobre un plano isométrico dibujado en canvas: cada 
 
 ```bash
 # 1. Base de datos (Docker) o un PostgreSQL propio
-docker compose up -d          # crea gemelo_ot en el puerto 5433
+docker compose up -d          # crea gemelo_ot en el puerto 5438
 cp .env.example .env.local    # ajuste DATABASE_URL si usa otro servidor
 
 # 2. Dependencias, esquema y datos
