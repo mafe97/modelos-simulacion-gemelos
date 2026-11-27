@@ -27,7 +27,22 @@ from scipy import stats
 from scipy.integrate import solve_ivp
 warnings.filterwarnings("ignore")
 sys.path.insert(0, ".")
-DATA = "data" if Path("data/03_planificacion_caso_3_meses_2025.csv").exists() else "."
+# Carpeta de datos: data/ junto al notebook, la carpeta actual o /content en Colab.
+REQ = ["01_planificacion_OT_completa.csv", "02_resultados_historicos_SEPARADOS.csv", "03_planificacion_caso_3_meses_2025.csv",
+       "04_resultados_caso_3_meses_2025.csv", "05_cuadrillas.csv", "06_calendario.csv", "07_eventos_ans.csv"]
+_ok = lambda d: all((Path(d) / f).exists() for f in REQ)
+DATA = next((d for d in ["data", ".", "/content/data", "/content", "01_Gemelo1_OT_Cuadrillas/data"] if _ok(d)), None)
+if DATA is None and "google.colab" in sys.modules:
+    from google.colab import files            # Colab: subir los 7 CSV de la carpeta data/ del repositorio
+    print("Sube los 7 CSV de 01_Gemelo1_OT_Cuadrillas/data/:", ", ".join(REQ))
+    Path("data").mkdir(exist_ok=True)
+    for nombre, contenido in files.upload().items():
+        (Path("data") / Path(nombre).name).write_bytes(contenido)
+    DATA = "data" if _ok("data") else None
+if DATA is None:
+    raise FileNotFoundError("Faltan CSV de datos. Abre el notebook desde 01_Gemelo1_OT_Cuadrillas/ (usa su carpeta data/) "
+                            "o, en Colab, sube estos archivos a /content/data: " + ", ".join(REQ))
+print("Datos leídos de:", Path(DATA).resolve())
 FIG = Path("figs"); FIG.mkdir(exist_ok=True)
 plt.rcParams.update({"figure.dpi": 110, "axes.grid": True, "grid.alpha": .3, "axes.spines.top": False, "axes.spines.right": False})
 N_TEST = int(os.environ.get("QUICK", 1000))

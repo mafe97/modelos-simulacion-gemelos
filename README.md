@@ -55,6 +55,7 @@ docs/                       sitio de GitHub Pages: tablero del Gemelo 2 (lo gene
 ## Cómo ejecutar
 
 - Notebooks: `pip install ortools geopandas shapely pyproj openpyxl xlrd scipy pandas matplotlib jupyter` y abrir cada notebook desde **su propia carpeta**. El del Gemelo 1 usa `data/`; el del clima necesita la carpeta `Dataset/` de SIATA (repositorio `eda_analysis_dataset_kaggle`) y descarga una vez los límites municipales del DANE.
+- **En Google Colab:** Colab solo abre el `.ipynb`, no la carpeta `data/`. Al ejecutar la primera celda del Gemelo 1 aparece un botón para subir los 7 CSV de `01_Gemelo1_OT_Cuadrillas/data/` (también se pueden subir antes a `/content/data`). Las celdas son Python: no se pegan en una terminal bash.
 - Páginas `web/*.html`: doble clic, sin servidor. El tablero del clima necesita su carpeta `vendor/` (Plotly) al lado.
 - Tablero del clima: `pip install pyproj numpy` y `python 02_Gemelo2_Clima_Aire/codigo/genera_web.py` regenera `web/gemelo_clima.html` y `docs/` desde `resultados/` (la plantilla es `codigo/plantilla_gemelo_clima.html`); `python 02_Gemelo2_Clima_Aire/codigo/test_web.py` comprueba las páginas.
 - Plataforma Next.js + PostgreSQL: ver `01_Gemelo1_OT_Cuadrillas/plataforma-next/README.md`.
